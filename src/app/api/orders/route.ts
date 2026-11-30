@@ -95,6 +95,7 @@ export async function POST(req: NextRequest) {
         price: true,
         images: true,
         isPublished: true,
+        isOutOfStock: true,
       },
     });
 
@@ -104,6 +105,7 @@ export async function POST(req: NextRequest) {
       price: number;
       images: string[];
       isPublished: boolean;
+      isOutOfStock: boolean;
     };
 
     const productMap = new Map<string, CatalogProductType>(
@@ -137,6 +139,12 @@ export async function POST(req: NextRequest) {
         if (!dbProduct) {
           return NextResponse.json(
             { error: `Product "${item.name}" is no longer available.` },
+            { status: 400 }
+          );
+        }
+        if (dbProduct.isOutOfStock) {
+          return NextResponse.json(
+            { error: `"${dbProduct.name}" is currently out of stock and cannot be ordered.` },
             { status: 400 }
           );
         }

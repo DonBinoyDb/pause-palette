@@ -23,6 +23,7 @@ export default function SavedPage() {
   const [addingId, setAddingId] = useState<string | null>(null);
 
   const handleAddToCart = (item: any) => {
+    if (item.isOutOfStock) return;
     if (status === "unauthenticated") {
       router.push("/login");
       return;
@@ -106,19 +107,24 @@ export default function SavedPage() {
                 </button>
 
                 {/* Image */}
-                <Link href={`/product/${item.productId}`} className="w-full aspect-[3/4] bg-[#F7F6F4] overflow-hidden relative block mb-3 rounded-2xs">
+                <Link href={`/product/${item.slug || item.productId}`} className="w-full aspect-[3/4] bg-[#F7F6F4] overflow-hidden relative block mb-3 rounded-2xs">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={item.image}
                     alt={item.name}
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    className={`w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 ${item.isOutOfStock ? "opacity-75" : ""}`}
                   />
+                  {item.isOutOfStock && (
+                    <span className="absolute top-2.5 left-2.5 z-10 px-2.5 py-1 bg-white/95 backdrop-blur-xs text-gray-800 border border-gray-200/80 text-[9px] tracking-[0.16em] uppercase font-medium shadow-2xs">
+                      Out of Stock
+                    </span>
+                  )}
                 </Link>
 
                 {/* Details */}
                 <div className="flex flex-col flex-1">
                   <div className="flex justify-between items-start gap-2 mb-1">
-                    <Link href={`/product/${item.productId}`} className="min-w-0 flex-1">
+                    <Link href={`/product/${item.slug || item.productId}`} className="min-w-0 flex-1">
                       <h3 className="font-garamond text-[15px] md:text-[17px] text-gray-900 hover:text-gray-600 transition-colors truncate font-normal leading-tight">
                         {item.name}
                       </h3>
@@ -136,12 +142,16 @@ export default function SavedPage() {
                   <div className="mt-auto pt-1">
                     <button
                       onClick={() => handleAddToCart(item)}
-                      className={`w-full border font-garamond tracking-widest text-[12px] md:text-[12.5px] uppercase py-2.5 transition-all duration-200 cursor-pointer rounded-xs shadow-2xs font-medium ${addingId === item.productId
-                        ? 'border-green-600 bg-green-50 text-green-700'
-                        : 'border-[#79A7D3] bg-white hover:bg-[#F4F8FB] text-[#79A7D3]'
+                      disabled={Boolean(item.isOutOfStock)}
+                      className={`w-full border font-garamond tracking-widest text-[12px] md:text-[12.5px] uppercase py-2.5 transition-all duration-200 rounded-xs shadow-2xs font-medium ${
+                        item.isOutOfStock
+                          ? 'border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed'
+                          : addingId === item.productId
+                            ? 'border-green-600 bg-green-50 text-green-700 cursor-pointer'
+                            : 'border-[#79A7D3] bg-white hover:bg-[#F4F8FB] text-[#79A7D3] cursor-pointer'
                         }`}
                     >
-                      {addingId === item.productId ? 'Added to Cart ✓' : 'Add to Cart'}
+                      {item.isOutOfStock ? 'Out of Stock' : addingId === item.productId ? 'Added to Cart ✓' : 'Add to Cart'}
                     </button>
                   </div>
                 </div>

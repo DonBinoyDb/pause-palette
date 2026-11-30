@@ -12,6 +12,7 @@ export default function ProductsManager() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
+  const [togglingStockId, setTogglingStockId] = useState<string | null>(null);
 
   useEffect(() => {
     fetchProducts();
@@ -50,6 +51,32 @@ export default function ProductsManager() {
       toast.error("Error duplicating product", { id: "duplicate" });
     } finally {
       setDuplicatingId(null);
+    }
+  };
+
+  const handleToggleStock = async (id: string, name: string, currentlyOutOfStock: boolean) => {
+    try {
+      setTogglingStockId(id);
+      const nextOutOfStock = !currentlyOutOfStock;
+      const res = await fetch(`/api/products/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isOutOfStock: nextOutOfStock }),
+      });
+
+      if (res.ok) {
+        setProducts((prev) =>
+          prev.map((p) => (p.id === id ? { ...p, isOutOfStock: nextOutOfStock } : p))
+        );
+        toast.success(`"${name}" marked as ${nextOutOfStock ? "Out of Stock" : "In Stock"}`);
+      } else {
+        toast.error("Failed to update stock status");
+      }
+    } catch (err) {
+      console.error("Stock toggle error:", err);
+      toast.error("Error updating stock status");
+    } finally {
+      setTogglingStockId(null);
     }
   };
 
@@ -130,7 +157,7 @@ export default function ProductsManager() {
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5 mb-0.5">
+                      <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
                         <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-semibold ${
                           product.isPublished 
                             ? "bg-green-50 text-green-700 border border-green-200" 
@@ -138,6 +165,23 @@ export default function ProductsManager() {
                         }`}>
                           {product.isPublished ? "Active" : "Draft"}
                         </span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleToggleStock(product.id, product.name, Boolean(product.isOutOfStock));
+                          }}
+                          disabled={togglingStockId === product.id}
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-semibold border transition-colors ${
+                            product.isOutOfStock
+                              ? "bg-rose-50 text-rose-700 border-rose-200"
+                              : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          }`}
+                          title="Click to toggle stock status"
+                        >
+                          {product.isOutOfStock ? "Out of Stock" : "In Stock"}
+                        </button>
                         {product.collection?.name && (
                           <span className="text-[11px] text-gray-500 truncate">
                             • {product.collection.name}
@@ -209,13 +253,31 @@ export default function ProductsManager() {
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
-                            product.isPublished 
-                              ? "bg-green-50 text-green-700 border-green-200" 
-                              : "bg-gray-50 text-gray-600 border-gray-200"
-                          }`}>
-                            {product.isPublished ? "Active" : "Draft"}
-                          </span>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
+                              product.isPublished 
+                                ? "bg-green-50 text-green-700 border-green-200" 
+                                : "bg-gray-50 text-gray-600 border-gray-200"
+                            }`}>
+                              {product.isPublished ? "Active" : "Draft"}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleToggleStock(product.id, product.name, Boolean(product.isOutOfStock));
+                              }}
+                              disabled={togglingStockId === product.id}
+                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border transition-colors cursor-pointer disabled:opacity-50 ${
+                                product.isOutOfStock
+                                  ? "bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100"
+                                  : "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                              }`}
+                              title="Click to toggle stock status"
+                            >
+                              {product.isOutOfStock ? "Out of Stock" : "In Stock"}
+                            </button>
+                          </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span className="text-sm text-gray-600">

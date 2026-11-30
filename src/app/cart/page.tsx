@@ -173,12 +173,19 @@ export default function CartPage() {
                             </div>
                           )}
 
-                          <Link 
-                            href={itemHref} 
-                            className="font-serif text-sm sm:text-base text-[#2C2B29] hover:text-[#79A7D3] transition-colors block font-normal leading-snug"
-                          >
-                            {item.name}
-                          </Link>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <Link 
+                              href={itemHref} 
+                              className="font-serif text-sm sm:text-base text-[#2C2B29] hover:text-[#79A7D3] transition-colors block font-normal leading-snug"
+                            >
+                              {item.name}
+                            </Link>
+                            {item.isOutOfStock && (
+                              <span className="text-[9px] uppercase tracking-[0.14em] font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-xs">
+                                Out of Stock
+                              </span>
+                            )}
+                          </div>
                           
                           {/* Rich Specs for Curated Piece */}
                           {item.curatedDetails ? (
@@ -329,15 +336,30 @@ export default function CartPage() {
                   </span>
                 </div>
                 
-                <Link 
-                  href="/checkout"
-                  className="w-full group bg-[#79A7D3] hover:bg-[#6895C2] text-white py-3.5 px-5 flex items-center justify-between transition-all duration-300 rounded-xs shadow-xs"
-                >
-                  <span className="text-xs tracking-[0.16em] uppercase font-semibold">
-                    Proceed to Checkout
-                  </span>
-                  <ArrowRight size={14} className="group-hover:translate-x-1.5 transition-transform" />
-                </Link>
+                {cart.some((i) => i.isOutOfStock) ? (
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      disabled
+                      className="w-full bg-gray-200 text-gray-500 py-3.5 px-5 flex items-center justify-center rounded-xs text-xs tracking-[0.16em] uppercase font-semibold cursor-not-allowed"
+                    >
+                      Out of Stock Item in Bag
+                    </button>
+                    <p className="text-[11px] text-rose-600 text-center">
+                      Please remove out-of-stock items before checking out.
+                    </p>
+                  </div>
+                ) : (
+                  <Link 
+                    href="/checkout"
+                    className="w-full group bg-[#79A7D3] hover:bg-[#6895C2] text-white py-3.5 px-5 flex items-center justify-between transition-all duration-300 rounded-xs shadow-xs"
+                  >
+                    <span className="text-xs tracking-[0.16em] uppercase font-semibold">
+                      Proceed to Checkout
+                    </span>
+                    <ArrowRight size={14} className="group-hover:translate-x-1.5 transition-transform" />
+                  </Link>
+                )}
                 
                 <p className="mt-4 text-center text-[10px] text-[#8B8985] italic font-sans">
                   Orders are personally coordinated and verified via WhatsApp.

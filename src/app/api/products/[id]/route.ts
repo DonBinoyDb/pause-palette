@@ -92,6 +92,7 @@ export async function PUT(
         fitGuideImage: data.fitGuideImage || null,
         isPublished: data.isPublished,
         isNew: data.isNew ?? true,
+        ...(data.isOutOfStock !== undefined ? { isOutOfStock: Boolean(data.isOutOfStock) } : {}),
         dispatchInfo: data.dispatchInfo !== undefined ? data.dispatchInfo : undefined,
         images: data.images || [],
         imageFit: data.imageFit !== undefined ? data.imageFit : undefined,
@@ -143,6 +144,44 @@ export async function DELETE(
     console.error("DELETE /api/products/[id] error:", error);
     return NextResponse.json(
       { error: "Failed to delete product" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params;
+    const data = await request.json();
+
+    const updateData: Record<string, any> = {};
+    if (typeof data.isOutOfStock === "boolean") {
+      updateData.isOutOfStock = data.isOutOfStock;
+    }
+    if (typeof data.isPublished === "boolean") {
+      updateData.isPublished = data.isPublished;
+    }
+    if (typeof data.isNew === "boolean") {
+      updateData.isNew = data.isNew;
+    }
+
+    if (Object.keys(updateData).length === 0) {
+      return NextResponse.json({ error: "No valid fields provided" }, { status: 400 });
+    }
+
+    const product = await prisma.product.update({
+      where: { id },
+      data: updateData,
+    });
+
+    return NextResponse.json(product);
+  } catch (error: any) {
+    console.error("PATCH /api/products/[id] error:", error);
+    return NextResponse.json(
+      { error: error?.message || "Failed to update product" },
       { status: 500 }
     );
   }

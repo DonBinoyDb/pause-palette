@@ -50,6 +50,7 @@ export async function POST(
         fitGuideImage: original.fitGuideImage,
         isPublished: false, // Always save as draft
         isNew: original.isNew,
+        isOutOfStock: original.isOutOfStock,
         dispatchInfo: original.dispatchInfo,
         ...(original.collectionId
           ? { collection: { connect: { id: original.collectionId } } }

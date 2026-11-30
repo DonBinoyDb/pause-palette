@@ -15,6 +15,7 @@ interface Product {
   images: string[];
   description?: string | null;
   sizes?: string[];
+  isOutOfStock?: boolean;
   collection?: { name: string } | null;
   colors?: { name: string; hex: string; images: string[] }[];
 }
@@ -71,6 +72,10 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
   };
 
   const handleAddToCart = () => {
+    if (product.isOutOfStock) {
+      toast.error("This product is currently out of stock.");
+      return;
+    }
     addToCart({
       productId: product.id,
       name: product.name,
@@ -112,8 +117,13 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
             <img
               src={selectedImage || "https://images.unsplash.com/photo-1571513722275-4b41940f54b8?q=80&w=1974&auto=format&fit=crop"}
               alt={product.name}
-              className="w-full h-full object-cover transition-all duration-300"
+              className={`w-full h-full object-cover transition-all duration-300 ${product.isOutOfStock ? "opacity-75" : ""}`}
             />
+            {product.isOutOfStock && (
+              <span className="absolute top-3 left-3 z-10 px-2.5 py-1 bg-white/95 backdrop-blur-xs text-gray-800 border border-gray-200/80 text-[10px] tracking-[0.16em] uppercase font-medium shadow-2xs">
+                Out of Stock
+              </span>
+            )}
           </div>
 
           {/* Thumbnails */}
@@ -235,13 +245,18 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
             <button
               type="button"
               onClick={handleAddToCart}
-              className={`w-full py-3 px-6 rounded text-[11px] tracking-[0.25em] uppercase font-semibold transition-all duration-300 flex items-center justify-center gap-2 border cursor-pointer ${
-                added 
-                  ? "bg-[#F4F8FB] border-[#79A7D3] text-[#79A7D3] shadow-sm" 
-                  : "bg-white border-[#79A7D3] text-[#79A7D3] hover:bg-[#F4F8FB] active:scale-[0.99] shadow-sm"
+              disabled={Boolean(product.isOutOfStock)}
+              className={`w-full py-3 px-6 rounded text-[11px] tracking-[0.25em] uppercase font-semibold transition-all duration-300 flex items-center justify-center gap-2 border ${
+                product.isOutOfStock
+                  ? "bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed"
+                  : added 
+                    ? "bg-[#F4F8FB] border-[#79A7D3] text-[#79A7D3] shadow-sm cursor-pointer" 
+                    : "bg-white border-[#79A7D3] text-[#79A7D3] hover:bg-[#F4F8FB] active:scale-[0.99] shadow-sm cursor-pointer"
               }`}
             >
-              {added ? (
+              {product.isOutOfStock ? (
+                "Out of Stock"
+              ) : added ? (
                 <>
                   <Check className="w-4 h-4" /> Added to Cart
                 </>

@@ -20,6 +20,7 @@ type ProductDetails = {
   collectionName?: string | null;
   categories?: { id?: string; name: string; slug?: string }[];
   hasSilhouette: boolean;
+  isOutOfStock?: boolean;
   fits: {
     name: string;
     iconUrl: string;
@@ -130,6 +131,11 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
     : ["https://images.unsplash.com/photo-1571513722275-4b41940f54b8?q=80&w=1974&auto=format&fit=crop"];
 
   const handleAddToCart = () => {
+    if (product.isOutOfStock) {
+      toast.error("This product is currently out of stock.");
+      return;
+    }
+
     if (!session) {
       router.push("/login");
       return;
@@ -243,8 +249,13 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
                           className={`${isLandscape || isContain
                               ? "object-contain max-h-[85vh] w-full h-auto"
                               : "object-cover w-full h-full"
-                            }`}
+                            } ${product.isOutOfStock ? "opacity-80" : ""}`}
                         />
+                        {idx === 0 && product.isOutOfStock && (
+                          <span className="absolute top-4 left-4 z-10 px-3 py-1 bg-white/95 backdrop-blur-xs text-gray-800 border border-gray-200/80 text-[10px] md:text-[11px] tracking-[0.16em] uppercase font-medium shadow-2xs">
+                            Out of Stock
+                          </span>
+                        )}
                       </div>
               ))}
                     </div>
@@ -261,13 +272,20 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
                 </div>
               )}
 
-              <p className="font-garamond font-medium text-2xl md:text-3xl text-gray-900 mb-2">
-                ₹{product.price.toLocaleString("en-IN")}
-              </p>
+              <div className="flex items-center gap-3 mb-2">
+                <p className="font-garamond font-medium text-2xl md:text-3xl text-gray-900">
+                  ₹{product.price.toLocaleString("en-IN")}
+                </p>
+                {product.isOutOfStock && (
+                  <span className="px-2.5 py-0.5 text-[10px] tracking-[0.15em] uppercase bg-rose-50 text-rose-700 border border-rose-200 font-medium rounded-xs">
+                    Out of Stock
+                  </span>
+                )}
+              </div>
 
               {/* Category Display between Price and Variants */}
               {product.category && (
-                <div className="flex items-center gap-2 mb-4">
+                <div className={`flex items-center gap-1.5 ${colors.length > 0 ? "mb-1.5" : "mb-4"}`}>
                   <span className="text-sm text-gray-500">Category:</span>
                   <span className="text-sm text-gray-900 font-medium">
                     {product.category}
@@ -277,8 +295,8 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
 
               {/* Colour Options */}
               {colors.length > 0 && (
-                <div className="mb-8">
-                  <div className="flex items-center gap-2 mb-3">
+                <div className="mb-6">
+                  <div className="flex items-center gap-1.5 mb-2.5">
                     <span className="text-sm text-gray-500">Variants:</span>
                     <span className="text-sm text-gray-900 font-medium">
                       {colors[selectedColorIndex]?.name || "Original"}
@@ -318,16 +336,16 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
               {/* Sizes */}
               <div className="mb-5">
                 <div className="flex justify-between items-baseline mb-2">
-                  <span className="text-[12.5px] md:text-[13px] font-garamond uppercase tracking-wider text-gray-700 font-medium">
-                    Size:{" "}
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-sm text-gray-500">Size:</span>
                     {selectedSize ? (
-                      <span className="text-gray-900 font-semibold">{selectedSize}</span>
+                      <span className="text-sm text-gray-900 font-medium">{selectedSize}</span>
                     ) : (
                       <span className={`text-xs italic ${selectionError.size ? "text-red-600 font-medium" : "text-gray-400"}`}>
                         {selectionError.size ? "Please select a size *" : "Select size *"}
                       </span>
                     )}
-                  </span>
+                  </div>
                   <button
                     type="button"
                     suppressHydrationWarning
@@ -366,16 +384,16 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
               {/* Silhouette Selection */}
               <div className="mb-6">
                 <div className="flex items-baseline justify-between mb-2">
-                  <span className="text-[12.5px] md:text-[13px] font-garamond uppercase tracking-wider text-gray-700 font-medium">
-                    Silhouette:{" "}
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-sm text-gray-500">Silhouette:</span>
                     {selectedSilhouette ? (
-                      <span className="text-gray-900 font-semibold">{selectedSilhouette}</span>
+                      <span className="text-sm text-gray-900 font-medium">{selectedSilhouette}</span>
                     ) : (
                       <span className={`text-xs italic ${selectionError.silhouette ? "text-red-600 font-medium" : "text-gray-400"}`}>
                         {selectionError.silhouette ? "Please select a silhouette *" : "Select silhouette *"}
                       </span>
                     )}
-                  </span>
+                  </div>
                   <button
                     type="button"
                     suppressHydrationWarning
@@ -439,13 +457,17 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
               <div className="flex gap-2 mb-2">
                 <button
                   onClick={handleAddToCart}
+                  disabled={Boolean(product.isOutOfStock)}
                   suppressHydrationWarning
-                  className={`flex-1 border font-serif text-lg tracking-wide py-4 px-4 transition-all duration-200 cursor-pointer shadow-xs active:scale-[0.99] ${isAdded
-                      ? 'border-green-500 bg-green-50 text-green-700'
-                      : 'border-[#79A7D3] bg-white hover:bg-[#F4F8FB] text-[#79A7D3] font-medium'
-                    }`}
+                  className={`flex-1 border font-serif text-lg tracking-wide py-4 px-4 transition-all duration-200 shadow-xs ${
+                    product.isOutOfStock
+                      ? 'border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed'
+                      : isAdded
+                        ? 'border-green-500 bg-green-50 text-green-700 cursor-pointer active:scale-[0.99]'
+                        : 'border-[#79A7D3] bg-white hover:bg-[#F4F8FB] text-[#79A7D3] font-medium cursor-pointer active:scale-[0.99]'
+                  }`}
                 >
-                  {isAdded ? 'Added to Cart' : 'Add To Cart'}
+                  {product.isOutOfStock ? 'Out of Stock' : isAdded ? 'Added to Cart' : 'Add To Cart'}
                 </button>
 
                 <button
@@ -461,7 +483,9 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
                 </button>
               </div>
               <p className="text-xs text-gray-400 italic text-center mb-10">
-                {product.dispatchInfo || "Thoughtfully made to order - Dispatches in 12-15 business days."}
+                {product.isOutOfStock
+                  ? "Currently out of stock. Save this piece to your wishlist for future restocks."
+                  : (product.dispatchInfo || "Thoughtfully made to order - Dispatches in 12-15 business days.")}
               </p>
 
               {/* Description */}

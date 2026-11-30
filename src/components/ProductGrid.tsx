@@ -12,6 +12,7 @@ type Product = {
   images: string[];
   description?: string | null;
   sizes?: string[];
+  isOutOfStock?: boolean;
   collection?: { name: string } | null;
 };
 
@@ -53,8 +54,15 @@ export default function ProductGrid({
                   (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?q=80&w=2070&auto=format&fit=crop";
                 }}
                 className={`w-full h-full transition-transform duration-700 group-hover:scale-105 ${isLandscapeOrContain ? "object-contain bg-[#FBFBFA]" : "object-cover"
-                  }`}
+                  } ${product.isOutOfStock ? "opacity-75" : ""}`}
               />
+
+              {/* Out of Stock Badge */}
+              {product.isOutOfStock && (
+                <span className="absolute top-2 md:top-3.5 left-2 md:left-3.5 z-10 px-2.5 py-1 bg-white/95 backdrop-blur-xs text-gray-800 border border-gray-200/80 text-[9px] md:text-[10px] tracking-[0.16em] uppercase font-medium shadow-2xs">
+                  Out of Stock
+                </span>
+              )}
 
               {/* Wishlist Button (if enabled) */}
               {showWishlist && (

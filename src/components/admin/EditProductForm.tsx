@@ -45,6 +45,7 @@ export default function EditProductForm({
   const [images, setImages] = useState<string[]>(product.images || []);
   const [isPublished, setIsPublished] = useState(product.isPublished || false);
   const [isNew, setIsNew] = useState(product.isNew ?? true);
+  const [isOutOfStock, setIsOutOfStock] = useState(product.isOutOfStock || false);
   const [imageFit, setImageFit] = useState<"cover" | "contain" | "landscape">(
     product.imageFit === "landscape" ? "landscape" : product.imageFit === "contain" ? "contain" : "cover"
   );
@@ -661,6 +662,7 @@ export default function EditProductForm({
           accordions,
           isPublished: publishStatus,
           isNew,
+          isOutOfStock,
           imageFit,
           dispatchInfo,
           images: finalImages,
@@ -805,6 +807,24 @@ export default function EditProductForm({
               className={`px-3 py-2.5 text-[10px] tracking-[0.15em] uppercase flex items-center gap-1.5 transition-colors ${isNew ? 'bg-blue-50 text-blue-700' : 'text-gray-500 hover:bg-gray-50'}`}
             >
               <Check size={13} className={isNew ? "opacity-100" : "opacity-0"} /> New In Tag
+            </button>
+          </div>
+
+          <div className="flex items-center bg-white border border-gray-200 rounded-sm overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setIsOutOfStock(false)}
+              className={`px-3 py-2.5 text-[10px] tracking-[0.15em] uppercase flex items-center gap-1.5 transition-colors cursor-pointer ${!isOutOfStock ? 'bg-emerald-50 text-emerald-700 font-semibold' : 'text-gray-500 hover:bg-gray-50'}`}
+            >
+              In Stock
+            </button>
+            <div className="w-px h-full bg-gray-200" />
+            <button
+              type="button"
+              onClick={() => setIsOutOfStock(true)}
+              className={`px-3 py-2.5 text-[10px] tracking-[0.15em] uppercase flex items-center gap-1.5 transition-colors cursor-pointer ${isOutOfStock ? 'bg-rose-50 text-rose-700 font-semibold' : 'text-gray-500 hover:bg-gray-50'}`}
+            >
+              Out of Stock
             </button>
           </div>
 
@@ -959,6 +979,11 @@ export default function EditProductForm({
                                 <span className="bg-black/80 backdrop-blur-xs text-white text-[10px] font-mono uppercase px-2.5 py-1 rounded-sm shadow-xs font-semibold">
                                   {idx === 0 ? "★ Cover / 1st" : `#${idx + 1}`}
                                 </span>
+                                {idx === 0 && isOutOfStock && (
+                                  <span className="bg-rose-600 text-white text-[10px] tracking-wider uppercase px-2.5 py-1 rounded-sm shadow-xs font-semibold">
+                                    Out of Stock
+                                  </span>
+                                )}
                                 {pendingRotations[idx] ? (
                                   <span className="bg-blue-600 text-white text-[10px] font-mono px-2 py-0.5 rounded-sm shadow-sm font-semibold flex items-center gap-1">
                                     <RotateCw size={10} />

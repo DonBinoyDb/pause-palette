@@ -39,6 +39,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     categories: product.categories || [],
     category: categoryDisplay,
     hasSilhouette: product.hasSilhouette,
+    isOutOfStock: product.isOutOfStock,
     fits: (product.fits as Array<{
       name: string;
       iconUrl: string;

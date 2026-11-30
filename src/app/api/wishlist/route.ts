@@ -20,16 +20,18 @@ export async function GET(request: Request) {
       where: { userId: user.id },
       include: {
         product: {
-          select: { name: true, price: true, images: true }
+          select: { name: true, price: true, images: true, isOutOfStock: true, slug: true }
         }
       }
     });
 
     const formattedWishlist = wishlistItems.map(item => ({
       productId: item.productId,
+      slug: item.product.slug,
       name: item.product.name,
       price: item.product.price,
       image: item.product.images[0] || "",
+      isOutOfStock: item.product.isOutOfStock,
     }));
 
     return NextResponse.json(formattedWishlist);

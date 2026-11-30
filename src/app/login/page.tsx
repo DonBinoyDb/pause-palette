@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Eye, EyeOff, ArrowLeft } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft, ShieldAlert, X } from "lucide-react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
@@ -16,6 +16,37 @@ export default function LoginPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [adBlockerDetected, setAdBlockerDetected] = useState(false);
+  const [dismissAdNotice, setDismissAdNotice] = useState(false);
+
+  useEffect(() => {
+    const bait = document.createElement("div");
+    bait.className = "adsbox ad-banner ad-placeholder textads banner-ads";
+    bait.style.position = "absolute";
+    bait.style.left = "-9999px";
+    bait.style.top = "-9999px";
+    bait.style.width = "1px";
+    bait.style.height = "1px";
+    bait.innerHTML = "&nbsp;";
+    document.body.appendChild(bait);
+
+    const timer = setTimeout(() => {
+      const style = window.getComputedStyle(bait);
+      if (
+        bait.offsetHeight === 0 ||
+        style.display === "none" ||
+        style.visibility === "hidden"
+      ) {
+        setAdBlockerDetected(true);
+      }
+      bait.remove();
+    }, 100);
+
+    return () => {
+      clearTimeout(timer);
+      bait.remove();
+    };
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -99,6 +130,23 @@ export default function LoginPage() {
         </div>
 
         <form suppressHydrationWarning onSubmit={handleLogin} className="flex flex-col gap-6 w-full">
+          {adBlockerDetected && !dismissAdNotice && (
+            <div className="bg-amber-50/90 text-amber-800 px-3.5 py-2.5 rounded-md text-[12px] border border-amber-200/80 font-sans flex items-start gap-2.5">
+              <ShieldAlert size={15} className="shrink-0 mt-0.5 text-amber-600" />
+              <span className="flex-1 leading-relaxed">
+                Ad blocker detected. Please disable your ad blocker to log in or continue smoothly.
+              </span>
+              <button
+                type="button"
+                onClick={() => setDismissAdNotice(true)}
+                aria-label="Dismiss notice"
+                className="text-amber-500 hover:text-amber-800 shrink-0 cursor-pointer"
+              >
+                <X size={14} />
+              </button>
+            </div>
+          )}
+
           {error && (
             <div className="bg-red-50 text-red-600 p-3 rounded-md text-[13px] text-center border border-red-100 font-sans">
               {error}
@@ -240,6 +288,10 @@ export default function LoginPage() {
             </svg>
             {isLogin ? "LOG IN WITH GOOGLE" : "SIGN UP WITH GOOGLE"}
           </button>
+
+          <p className="text-[11px] text-gray-400 text-center font-sans leading-relaxed -mt-2">
+            Having trouble signing in? Please disable your ad blocker to continue.
+          </p>
         </form>
 
         {/* Bottom Switch Link */}

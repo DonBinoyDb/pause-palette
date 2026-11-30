@@ -13,6 +13,7 @@ interface Product {
   images: string[];
   description?: string | null;
   sizes?: string[];
+  isOutOfStock?: boolean;
   collection?: { name: string } | null;
 }
 
@@ -212,7 +213,7 @@ export default function NewInSection({
                       }}
                       className={`w-full h-full transition-all duration-700 ease-out group-hover:scale-105 ${
                         secondaryImage ? "group-hover:opacity-0" : ""
-                      } ${isLandscapeOrContain ? "object-contain bg-[#FBFBFA]" : "object-cover"}`}
+                      } ${isLandscapeOrContain ? "object-contain bg-[#FBFBFA]" : "object-cover"} ${product.isOutOfStock ? "opacity-75" : ""}`}
                     />
 
                     {/* Secondary Image for smooth crossfade/slide hover */}
@@ -221,8 +222,15 @@ export default function NewInSection({
                       <img
                         src={secondaryImage}
                         alt={`${product.name} alternate view`}
-                        className="absolute inset-0 w-full h-full object-cover opacity-0 transition-all duration-700 ease-out group-hover:opacity-100 group-hover:scale-105"
+                        className={`absolute inset-0 w-full h-full object-cover opacity-0 transition-all duration-700 ease-out group-hover:opacity-100 group-hover:scale-105 ${product.isOutOfStock ? "group-hover:opacity-75" : ""}`}
                       />
+                    )}
+
+                    {/* Out of Stock Badge */}
+                    {product.isOutOfStock && (
+                      <span className="absolute top-3 left-3 z-10 px-2.5 py-1 bg-white/95 backdrop-blur-xs text-gray-800 border border-gray-200/80 text-[9px] md:text-[10px] tracking-[0.16em] uppercase font-medium shadow-2xs">
+                        Out of Stock
+                      </span>
                     )}
 
                     {/* Wishlist Button */}

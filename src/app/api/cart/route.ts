@@ -20,7 +20,7 @@ export async function GET(request: Request) {
       where: { userId: user.id },
       include: {
         product: {
-          select: { name: true, price: true, images: true, colors: true }
+          select: { name: true, price: true, images: true, colors: true, isOutOfStock: true }
         }
       }
     });
@@ -58,6 +58,7 @@ export async function GET(request: Request) {
         silhouette: silhouette,
         color: color,
         quantity: item.quantity,
+        isOutOfStock: item.product.isOutOfStock,
       };
     });
 
@@ -92,6 +93,22 @@ export async function POST(request: Request) {
     if (productId.startsWith("curated-")) {
       // Curated items are handled client-side / in localStorage
       return NextResponse.json({ success: true, isCurated: true });
+    }
+
+    const dbProduct = await prisma.product.findUnique({
+      where: { id: productId },
+      select: { isOutOfStock: true, name: true },
+    });
+
+    if (!dbProduct) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+
+    if (dbProduct.isOutOfStock) {
+      return NextResponse.json(
+        { error: `"${dbProduct.name}" is currently out of stock.` },
+        { status: 400 }
+      );
     }
 
     const dbSilhouette = color ? `${silhouette}:::${color}` : silhouette;

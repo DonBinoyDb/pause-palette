@@ -32,14 +32,17 @@ export interface CartItem {
   silhouette: string;
   color?: string;
   quantity: number;
+  isOutOfStock?: boolean;
   curatedDetails?: CuratedDetails;
 }
 
 export interface SavedItem {
   productId: string;
+  slug?: string;
   name: string;
   price: number;
   image: string;
+  isOutOfStock?: boolean;
 }
 
 interface ShopContextType {
