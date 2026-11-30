@@ -1,13 +1,27 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, ArrowLeft, ShieldAlert, X } from "lucide-react";
-import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { signIn, getProviders } from "next-auth/react";
+import { useRouter, useSearchParams } from "next/navigation";
 
-export default function LoginPage() {
+const AUTH_ERROR_MESSAGES: Record<string, string> = {
+  OAuthSignin: "Could not start Google Sign-In. Please check your connection or disable any ad blocker and try again.",
+  OAuthCallback: "Google Sign-In could not be completed. Please try again or sign in with email and password.",
+  OAuthCreateAccount: "Could not create your account via Google. Please try signing up with email and password.",
+  OAuthAccountNotLinked: "An account with this email already exists. Please sign in with your email and password.",
+  AccessDenied: "Access denied. Please grant permission to continue.",
+  Configuration: "Google Sign-In is not configured on this server yet. Please sign in with email and password.",
+  Default: "Sign-in failed. Please try again.",
+};
+
+function LoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get("callbackUrl");
+  const authError = searchParams.get("error");
+
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -15,9 +29,27 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null);
   const [error, setError] = useState("");
   const [adBlockerDetected, setAdBlockerDetected] = useState(false);
   const [dismissAdNotice, setDismissAdNotice] = useState(false);
+
+  useEffect(() => {
+    if (authError) {
+      setError(AUTH_ERROR_MESSAGES[authError] || AUTH_ERROR_MESSAGES.Default);
+    }
+  }, [authError]);
+
+  useEffect(() => {
+    getProviders()
+      .then((providers) => {
+        setGoogleEnabled(Boolean(providers?.google));
+      })
+      .catch(() => {
+        setGoogleEnabled(false);
+      });
+  }, []);
 
   useEffect(() => {
     const bait = document.createElement("div");
@@ -77,17 +109,18 @@ export default function LoginPage() {
       }
 
       // Login Flow
+      const targetUrl = callbackUrl || "/admin/dashboard";
       const res = await signIn("credentials", {
         email: email.trim(),
         password,
-        callbackUrl: "/admin/dashboard",
+        callbackUrl: targetUrl,
         redirect: false,
       });
 
       if (res?.error) {
         setError("Invalid email or password.");
       } else if (res?.ok) {
-        window.location.href = "/admin/dashboard";
+        window.location.href = targetUrl;
       }
     } catch (err) {
       setError("An unexpected error occurred.");
@@ -96,11 +129,25 @@ export default function LoginPage() {
     }
   };
 
-  const handleGoogleLogin = () => {
+  const handleGoogleLogin = async () => {
     setError("");
-    signIn("google", { callbackUrl: "/admin/dashboard" }).catch(() => {
-      setError("Google Sign-In is not configured yet. Please sign in with email and password.");
-    });
+    if (googleEnabled === false) {
+      setError("Google Sign-In is not configured on this server yet (missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET). Please sign in with email and password.");
+      return;
+    }
+
+    setGoogleLoading(true);
+    try {
+      const targetUrl = callbackUrl || "/";
+      const res = await signIn("google", { callbackUrl: targetUrl });
+      if (res?.error) {
+        setError(AUTH_ERROR_MESSAGES[res.error] || AUTH_ERROR_MESSAGES.Default);
+        setGoogleLoading(false);
+      }
+    } catch {
+      setError("Google Sign-In failed. Please disable any ad blocker or sign in with email and password.");
+      setGoogleLoading(false);
+    }
   };
 
   return (
@@ -258,9 +305,10 @@ export default function LoginPage() {
           <button
             suppressHydrationWarning
             type="button"
+            disabled={googleLoading}
             onClick={handleGoogleLogin}
             style={{ fontFamily: "var(--font-body), 'EB Garamond', Garamond, Georgia, serif" }}
-            className="w-full bg-[#f4f4f5] text-gray-800 rounded-full font-garamond tracking-[0.16em] uppercase text-[14px] py-4 flex items-center justify-center gap-3 hover:bg-gray-200 transition-colors cursor-pointer"
+            className="w-full bg-[#f4f4f5] text-gray-800 rounded-full font-garamond tracking-[0.16em] uppercase text-[14px] py-4 flex items-center justify-center gap-3 hover:bg-gray-200 transition-colors cursor-pointer disabled:opacity-50"
           >
             <svg
               width="17"
@@ -286,7 +334,7 @@ export default function LoginPage() {
                 fill="#EA4335"
               />
             </svg>
-            {isLogin ? "LOG IN WITH GOOGLE" : "SIGN UP WITH GOOGLE"}
+            {googleLoading ? "CONNECTING TO GOOGLE..." : isLogin ? "LOG IN WITH GOOGLE" : "SIGN UP WITH GOOGLE"}
           </button>
 
           <p className="text-[11px] text-gray-400 text-center font-sans leading-relaxed -mt-2">
@@ -313,5 +361,13 @@ export default function LoginPage() {
         </div>
       </div>
     </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-white" />}>
+      <LoginContent />
+    </Suspense>
   );
 }

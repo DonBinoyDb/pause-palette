@@ -22,6 +22,7 @@ export const authOptions: NextAuthOptions = {
           GoogleProvider({
             clientId: process.env.GOOGLE_CLIENT_ID,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+            allowDangerousEmailAccountLinking: true,
           }),
         ]
       : []),
@@ -60,6 +61,7 @@ export const authOptions: NextAuthOptions = {
   ],
   pages: {
     signIn: "/login",
+    error: "/login",
   },
   debug: process.env.NODE_ENV === "development",
   session: {
@@ -83,13 +85,16 @@ export const authOptions: NextAuthOptions = {
     },
     async jwt({ token, user }) {
       if (user) {
+        token.id = user.id;
         // @ts-ignore - role exists on our user model
-        token.role = user.role;
+        token.role = user.role || "user";
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
+        // @ts-ignore
+        session.user.id = token.id;
         // @ts-ignore
         session.user.role = token.role;
       }
