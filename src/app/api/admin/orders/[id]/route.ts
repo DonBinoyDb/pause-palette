@@ -14,6 +14,38 @@ const updateOrderSchema = z.object({
   markRefunded: z.boolean().optional(),
 });
 
+export async function GET(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    await requireAdmin();
+    const { id } = await params;
+
+    const order = await prisma.order.findUnique({
+      where: { id },
+      include: {
+        items: true,
+      },
+    });
+
+    if (!order) {
+      return NextResponse.json({ error: "Order not found" }, { status: 404 });
+    }
+
+    return NextResponse.json({ order });
+  } catch (err: any) {
+    if (err.message === "UNAUTHORIZED") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    if (err.message === "FORBIDDEN") {
+      return NextResponse.json({ error: "Forbidden: Admin access required" }, { status: 403 });
+    }
+    console.error("Failed to fetch order:", err);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  }
+}
+
 export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -43,30 +75,15 @@ export async function PATCH(
       return NextResponse.json({ error: "Order not found" }, { status: 404 });
     }
 
-    // Status transition validation
-    if (status && status !== existing.status) {
-      const allowed = ALLOWED_TRANSITIONS[existing.status as OrderStatusType] || [];
-      if (!allowed.includes(status as OrderStatusType)) {
+    // Validate dispatch tracking requirements when transitioning to DISPATCHED
+    if (status && status !== existing.status && status === "DISPATCHED") {
+      const finalCourier = courierName ?? existing.courierName;
+      const finalTracking = trackingNumber ?? existing.trackingNumber;
+      if (!finalCourier?.trim() || !finalTracking?.trim()) {
         return NextResponse.json(
-          {
-            error: `Invalid status transition from ${existing.status} to ${status}. Allowed: ${
-              allowed.length ? allowed.join(", ") : "None (Terminal state)"
-            }`,
-          },
+          { error: "Courier name and tracking number are required when marking an order as Dispatched." },
           { status: 400 }
         );
-      }
-
-      // Mandatory tracking info on DISPATCHED
-      if (status === "DISPATCHED") {
-        const finalCourier = courierName ?? existing.courierName;
-        const finalTracking = trackingNumber ?? existing.trackingNumber;
-        if (!finalCourier?.trim() || !finalTracking?.trim()) {
-          return NextResponse.json(
-            { error: "Courier name and tracking number are required when marking an order as Dispatched." },
-            { status: 400 }
-          );
-        }
       }
     }
 
