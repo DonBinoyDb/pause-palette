@@ -35,6 +35,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     description: product.description || "",
     images: product.images,
     imageFit: product.imageFit || "cover",
+    imagePositions: (product.imagePositions as Record<string, { x: number; y: number }>) || {},
     collectionName: product.collection?.name || null,
     categories: product.categories || [],
     category: categoryDisplay,

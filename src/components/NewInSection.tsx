@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight, Heart } from "lucide-react";
 import { useShop } from "@/context/ShopContext";
+import { getImageObjectPosition } from "@/lib/imagePosition";
 
 interface Product {
   id: string;
@@ -194,6 +195,8 @@ export default function NewInSection({
               const secondaryImage = product.images?.[1];
               const categoryName = product.collection?.name || "Pause Palette";
               const isLandscapeOrContain = (product as any).imageFit === "contain" || (product as any).imageFit === "landscape";
+              const mainObjPos = getImageObjectPosition((product as any).imagePositions, mainImage);
+              const secObjPos = getImageObjectPosition((product as any).imagePositions, secondaryImage);
 
               return (
                 <Link
@@ -208,6 +211,7 @@ export default function NewInSection({
                     <img
                       src={mainImage}
                       alt={product.name}
+                      style={mainObjPos ? { objectPosition: mainObjPos } : undefined}
                       onError={(e) => {
                         (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?q=80&w=2070&auto=format&fit=crop";
                       }}
@@ -222,6 +226,7 @@ export default function NewInSection({
                       <img
                         src={secondaryImage}
                         alt={`${product.name} alternate view`}
+                        style={secObjPos ? { objectPosition: secObjPos } : undefined}
                         className={`absolute inset-0 w-full h-full object-cover opacity-0 transition-all duration-700 ease-out group-hover:opacity-100 group-hover:scale-105 ${product.isOutOfStock ? "group-hover:opacity-75" : ""}`}
                       />
                     )}

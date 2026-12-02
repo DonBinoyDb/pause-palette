@@ -2,9 +2,10 @@
 
 import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
-import { Eye, EyeOff, ArrowLeft, ShieldAlert, X } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft, ShieldAlert, X, CheckCircle2 } from "lucide-react";
 import { signIn, getProviders } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
+import toast from "react-hot-toast";
 
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
   OAuthSignin: "Could not start Google Sign-In. Please check your connection or disable any ad blocker and try again.",
@@ -32,6 +33,7 @@ function LoginContent() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null);
   const [error, setError] = useState("");
+  const [successMsg, setSuccessMsg] = useState("");
   const [adBlockerDetected, setAdBlockerDetected] = useState(false);
   const [dismissAdNotice, setDismissAdNotice] = useState(false);
 
@@ -120,6 +122,11 @@ function LoginContent() {
       if (res?.error) {
         setError("Invalid email or password.");
       } else if (res?.ok) {
+        if (typeof window !== "undefined") {
+          sessionStorage.setItem("pp_login_success", "1");
+        }
+        setSuccessMsg("Logged in successfully! Redirecting...");
+        toast.success("Logged in successfully!");
         window.location.href = targetUrl;
       }
     } catch (err) {
@@ -131,20 +138,30 @@ function LoginContent() {
 
   const handleGoogleLogin = async () => {
     setError("");
+    setSuccessMsg("");
     if (googleEnabled === false) {
       setError("Google Sign-In is not configured on this server yet (missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET). Please sign in with email and password.");
       return;
     }
 
     setGoogleLoading(true);
+    if (typeof window !== "undefined") {
+      sessionStorage.setItem("pp_login_success", "1");
+    }
     try {
       const targetUrl = callbackUrl || "/";
       const res = await signIn("google", { callbackUrl: targetUrl });
       if (res?.error) {
+        if (typeof window !== "undefined") {
+          sessionStorage.removeItem("pp_login_success");
+        }
         setError(AUTH_ERROR_MESSAGES[res.error] || AUTH_ERROR_MESSAGES.Default);
         setGoogleLoading(false);
       }
     } catch {
+      if (typeof window !== "undefined") {
+        sessionStorage.removeItem("pp_login_success");
+      }
       setError("Google Sign-In failed. Please disable any ad blocker or sign in with email and password.");
       setGoogleLoading(false);
     }
@@ -191,6 +208,13 @@ function LoginContent() {
               >
                 <X size={14} />
               </button>
+            </div>
+          )}
+
+          {successMsg && (
+            <div className="bg-emerald-50 text-emerald-700 p-3 rounded-md text-[13px] text-center border border-emerald-200 font-sans flex items-center justify-center gap-2">
+              <CheckCircle2 size={15} className="shrink-0 text-emerald-600" />
+              <span>{successMsg}</span>
             </div>
           )}
 

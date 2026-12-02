@@ -96,6 +96,7 @@ export async function PUT(
         dispatchInfo: data.dispatchInfo !== undefined ? data.dispatchInfo : undefined,
         images: data.images || [],
         imageFit: data.imageFit !== undefined ? data.imageFit : undefined,
+        imagePositions: data.imagePositions !== undefined ? data.imagePositions : undefined,
       },
     });
 

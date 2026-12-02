@@ -9,6 +9,7 @@ import { useShop } from "@/context/ShopContext";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { DEFAULT_SILHOUETTES } from "@/lib/curatorDefaults";
+import { getImageObjectPosition } from "@/lib/imagePosition";
 
 type ProductDetails = {
   id: string;
@@ -37,6 +38,7 @@ type ProductDetails = {
   colors?: { name: string, hex: string, images: string[] }[];
   dispatchInfo?: string | null;
   imageFit?: "cover" | "contain" | string;
+  imagePositions?: Record<string, { x: number; y: number }>;
 };
 
 export default function ProductDetailClient({ product }: { product: ProductDetails }) {
@@ -76,9 +78,28 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
     },
   ];
 
-  const availableSilhouettes = product.fits && product.fits.length > 0
+  const rawSilhouettes = product.fits && product.fits.length > 0
     ? product.fits
     : defaultSilhouettes;
+
+  const hasExplicitOriginal = rawSilhouettes.some(
+    (s) => s.name?.toLowerCase() === "original" || (s as any).isOriginal === true
+  );
+
+  const availableSilhouettes = hasExplicitOriginal
+    ? rawSilhouettes
+    : [
+        {
+          name: "Original",
+          iconUrl: "",
+          image: product.images?.[0] || "",
+          description: "The original signature silhouette as designed and pictured for this piece.",
+          fitGuideDescription: product.fitGuideDescription || "Original signature fit as pictured.",
+          fitGuideImage: product.fitGuideImage || "",
+          isOriginal: true,
+        },
+        ...rawSilhouettes,
+      ];
 
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [openAccordion, setOpenAccordion] = useState<string | null>(null);
@@ -221,18 +242,28 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
 
             {/* Thumbnails (sticky) */}
             <div className="hidden md:flex flex-col gap-4 w-20 shrink-0 sticky top-32 h-fit">
-              {displayImages.map((src, idx) => (
+              {displayImages.map((src, idx) => {
+                  const objPos = getImageObjectPosition(product.imagePositions, src);
+                  return (
                   <div key={idx} className={`${isLandscape ? 'aspect-[4/3]' : 'aspect-[3/4]'} w-full relative ${isContain || isLandscape ? 'bg-[#FBFBFA]' : 'bg-gray-100'} cursor-pointer overflow-hidden border border-transparent hover:border-gray-300`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={src} alt={`Thumbnail ${idx + 1}`} className={`${isContain || isLandscape ? 'object-contain' : 'object-cover'} w-full h-full`} />
+                    <img
+                      src={src}
+                      alt={`Thumbnail ${idx + 1}`}
+                      style={objPos ? { objectPosition: objPos } : undefined}
+                      className={`${isContain || isLandscape ? 'object-contain' : 'object-cover'} w-full h-full`}
+                    />
                   </div>
-              ))}
+                  );
+              })}
                 </div>
 
             {/* Main Images (stacked on desktop, carousel on mobile) */ }
                 < div className = "flex-1 flex flex-row md:flex-col gap-0 md:gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-4 md:pb-0 hide-scrollbar" >
                 {
-                  displayImages.map((src, idx) => (
+                  displayImages.map((src, idx) => {
+                      const objPos = getImageObjectPosition(product.imagePositions, src);
+                      return (
                       <div
                         key={idx}
                         className={`w-full shrink-0 md:shrink relative snap-start ${isLandscape
@@ -246,6 +277,7 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
                         <img
                           src={src}
                           alt={`Product Image ${idx + 1}`}
+                          style={objPos ? { objectPosition: objPos } : undefined}
                           className={`${isLandscape || isContain
                               ? "object-contain max-h-[85vh] w-full h-auto"
                               : "object-cover w-full h-full"
@@ -257,7 +289,8 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
                           </span>
                         )}
                       </div>
-              ))}
+                      );
+                  })}
                     </div>
           </div>
 
@@ -433,6 +466,11 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
                           </div>
                         )}
                         <span className="text-center leading-tight">{fitItem.name}</span>
+                        {(fitItem as any).isOriginal && fitItem.name.toLowerCase() !== "original" && (
+                          <span className="text-[9.5px] uppercase tracking-wider text-gray-400 font-medium -mt-1">
+                            Original
+                          </span>
+                        )}
                       </button>
                     );
                   })}
@@ -720,17 +758,21 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
         </div>
 
         {/* Added to Cart Popup Modal */}
-        {isCartModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-hidden={!isCartModalOpen}
+          className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs transition-opacity duration-300 ease-out ${
+            isCartModalOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+          }`}
+          onClick={() => setIsCartModalOpen(false)}
+        >
           <div
-            role="dialog"
-            aria-modal="true"
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-200"
-            onClick={() => setIsCartModalOpen(false)}
+            onClick={(e) => e.stopPropagation()}
+            className={`relative w-full max-w-md bg-white rounded-none sm:rounded-xs shadow-2xl p-6 sm:p-8 text-center border border-[#DCE8F3] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              isCartModalOpen ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-95 translate-y-4"
+            }`}
           >
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-md bg-white rounded-none sm:rounded-xs shadow-2xl p-6 sm:p-8 text-center border border-[#DCE8F3] animate-in zoom-in-95 duration-200"
-            >
               {/* Close Button */}
               <button
                 type="button"
@@ -802,7 +844,6 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
               </div>
             </div>
           </div>
-        )}
     </main>
   );
 }

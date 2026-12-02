@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { ArrowLeft, Upload, X, Trash2, Check, Eye, EyeOff, Save, Plus, Info, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, RotateCw } from "lucide-react";
+import { ArrowLeft, Upload, X, Trash2, Check, Eye, EyeOff, Save, Plus, Info, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, RotateCw, Move } from "lucide-react";
 import toast from "react-hot-toast";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import StickySaveBar from "@/components/admin/StickySaveBar";
 import AddProductVariantModal from "@/components/admin/AddProductVariantModal";
+import { ImagePositionsMap, getImageObjectPosition } from "@/lib/imagePosition";
 
 export default function NewProductPage() {
   const router = useRouter();
@@ -38,6 +39,19 @@ export default function NewProductPage() {
   const [isNew, setIsNew] = useState(true);
   const [isOutOfStock, setIsOutOfStock] = useState(false);
   const [imageFit, setImageFit] = useState<"cover" | "contain" | "landscape">("cover");
+  const [imagePositions, setImagePositions] = useState<ImagePositionsMap>({});
+  const [adjustingIndex, setAdjustingIndex] = useState<number | null>(null);
+  const dragStartRef = useRef<{ clientX: number; clientY: number; startX: number; startY: number } | null>(null);
+
+  const updateImagePosition = (src: string, x: number, y: number) => {
+    setImagePositions((prev) => ({
+      ...prev,
+      [src]: {
+        x: Math.round(Math.min(100, Math.max(0, x))),
+        y: Math.round(Math.min(100, Math.max(0, y))),
+      },
+    }));
+  };
   const [dispatchInfo, setDispatchInfo] = useState("Thoughtfully made to order - Dispatches in 12-15 business days.");
   const [pendingRotations, setPendingRotations] = useState<Record<number, number>>({});
   const [rotatingIndex, setRotatingIndex] = useState<number | null>(null);
@@ -664,6 +678,7 @@ export default function NewProductPage() {
           imageFit,
           dispatchInfo,
           images: finalImages,
+          imagePositions,
           fitGuideDescription,
           fitGuideImage,
           colors: [
@@ -892,14 +907,44 @@ export default function NewProductPage() {
                       >
                         {src ? (
                           <>
-                            <div className="w-full h-full flex items-center justify-center overflow-hidden">
+                            <div
+                              className={`w-full h-full flex items-center justify-center overflow-hidden ${
+                                adjustingIndex === idx ? "cursor-grab active:cursor-grabbing select-none touch-none" : ""
+                              }`}
+                              onPointerDown={(e) => {
+                                if (adjustingIndex !== idx) return;
+                                e.currentTarget.setPointerCapture(e.pointerId);
+                                const current = imagePositions[src] || { x: 50, y: 50 };
+                                dragStartRef.current = {
+                                  clientX: e.clientX,
+                                  clientY: e.clientY,
+                                  startX: current.x,
+                                  startY: current.y,
+                                };
+                              }}
+                              onPointerMove={(e) => {
+                                if (adjustingIndex !== idx || !dragStartRef.current) return;
+                                const dx = e.clientX - dragStartRef.current.clientX;
+                                const dy = e.clientY - dragStartRef.current.clientY;
+                                updateImagePosition(
+                                  src,
+                                  dragStartRef.current.startX - dx * 0.4,
+                                  dragStartRef.current.startY - dy * 0.4
+                                );
+                              }}
+                              onPointerUp={() => {
+                                dragStartRef.current = null;
+                              }}
+                            >
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
                                 src={src}
                                 alt={`Main ${idx + 1}`}
+                                draggable={false}
                                 style={{
+                                  objectPosition: getImageObjectPosition(imagePositions, src) || "50% 50%",
                                   transform: pendingRotations[idx] ? `rotate(${pendingRotations[idx]}deg)` : undefined,
-                                  transition: "transform 0.25s ease",
+                                  transition: adjustingIndex === idx ? "none" : "transform 0.25s ease",
                                 }}
                                 className={`w-full h-full ${imageFit === "contain"
                                     ? "object-contain bg-white"
@@ -909,6 +954,72 @@ export default function NewProductPage() {
                                   }`}
                               />
                             </div>
+
+                            {adjustingIndex === idx && (
+                              <div
+                                onClick={(e) => e.stopPropagation()}
+                                className="absolute inset-x-3 bottom-3 z-20 bg-white/95 backdrop-blur-md border border-gray-200 rounded-lg p-3 shadow-xl space-y-2.5"
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-700 flex items-center gap-1.5">
+                                    <Move size={12} className="text-blue-600" /> Drag image or use sliders
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => setAdjustingIndex(null)}
+                                    className="px-2.5 py-1 bg-gray-900 text-white text-[10px] uppercase tracking-wider rounded-sm hover:bg-black cursor-pointer font-semibold"
+                                  >
+                                    Done
+                                  </button>
+                                </div>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {[
+                                    { label: "Left", x: 0, y: 50 },
+                                    { label: "Center", x: 50, y: 50 },
+                                    { label: "Right", x: 100, y: 50 },
+                                    { label: "Top", x: 50, y: 0 },
+                                    { label: "Bottom", x: 50, y: 100 },
+                                  ].map((preset) => (
+                                    <button
+                                      key={preset.label}
+                                      type="button"
+                                      onClick={() => updateImagePosition(src, preset.x, preset.y)}
+                                      className="px-2 py-1 text-[10px] bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xs font-medium cursor-pointer"
+                                    >
+                                      {preset.label}
+                                    </button>
+                                  ))}
+                                </div>
+                                <div className="grid grid-cols-2 gap-3 text-[10px] text-gray-600">
+                                  <label className="flex flex-col gap-1">
+                                    <span>Horizontal: {(imagePositions[src]?.x ?? 50)}%</span>
+                                    <input
+                                      type="range"
+                                      min={0}
+                                      max={100}
+                                      value={imagePositions[src]?.x ?? 50}
+                                      onChange={(e) =>
+                                        updateImagePosition(src, Number(e.target.value), imagePositions[src]?.y ?? 50)
+                                      }
+                                      className="w-full accent-blue-600"
+                                    />
+                                  </label>
+                                  <label className="flex flex-col gap-1">
+                                    <span>Vertical: {(imagePositions[src]?.y ?? 50)}%</span>
+                                    <input
+                                      type="range"
+                                      min={0}
+                                      max={100}
+                                      value={imagePositions[src]?.y ?? 50}
+                                      onChange={(e) =>
+                                        updateImagePosition(src, imagePositions[src]?.x ?? 50, Number(e.target.value))
+                                      }
+                                      className="w-full accent-blue-600"
+                                    />
+                                  </label>
+                                </div>
+                              </div>
+                            )}
 
                               {/* Top-left: Position Badge, Cover Button & Pending Rotation Badge */}
                               <div className="absolute top-4 left-4 flex flex-wrap items-center gap-1.5 z-10">
@@ -930,7 +1041,7 @@ export default function NewProductPage() {
                                   <button
                                     type="button"
                                     onClick={() => setAsCoverImage(idx)}
-                                    className="bg-white/95 hover:bg-black hover:text-white text-gray-800 text-[10px] tracking-wider uppercase px-2.5 py-1 rounded-sm shadow-md font-medium transition-all opacity-0 group-hover:opacity-100 cursor-pointer"
+                                    className="bg-white/95 hover:bg-black hover:text-white text-gray-800 text-[10px] tracking-wider uppercase px-2.5 py-1 rounded-sm shadow-md font-medium transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 cursor-pointer"
                                     title="Make this the first/cover image"
                                   >
                                     Make Cover
@@ -938,8 +1049,22 @@ export default function NewProductPage() {
                                 )}
                               </div>
 
-                              {/* Top-right: Rotate, Reorder & Delete Controls */}
-                              <div className="absolute top-4 right-4 flex items-center gap-1.5 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+                              {/* Top-right: Adjust View, Rotate, Reorder & Delete Controls */}
+                              <div className={`absolute top-2.5 right-2.5 md:top-4 md:right-4 flex flex-wrap justify-end items-center gap-1.5 z-10 transition-opacity ${adjustingIndex === idx ? "opacity-100" : "opacity-100 md:opacity-0 md:group-hover:opacity-100"}`}>
+                                {/* Adjust View / Focal Point Button */}
+                                <button
+                                  type="button"
+                                  onClick={() => setAdjustingIndex(adjustingIndex === idx ? null : idx)}
+                                  title="Adjust visible image area (crop/pan)"
+                                  className={`p-2 shadow-md rounded-full transition-all hover:scale-105 active:scale-95 cursor-pointer ${
+                                    adjustingIndex === idx
+                                      ? "bg-blue-600 text-white"
+                                      : "bg-white/95 hover:bg-blue-50 text-gray-700 hover:text-blue-600"
+                                  }`}
+                                >
+                                  <Move size={16} />
+                                </button>
+
                                 {/* Rotate Button */}
                                 <button
                                   type="button"
@@ -1209,7 +1334,7 @@ export default function NewProductPage() {
                                 <span className="absolute bottom-0.5 left-0.5 bg-black/70 text-white text-[8px] font-mono px-1 rounded-xs">
                                   {imgIdx + 1}
                                 </span>
-                                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-between px-1 transition-opacity">
+                                <div className="absolute inset-0 bg-black/60 opacity-100 md:opacity-0 md:group-hover:opacity-100 flex items-center justify-between px-1 transition-opacity">
                                   {imgIdx > 0 ? (
                                     <button
                                       type="button"
@@ -1410,7 +1535,7 @@ export default function NewProductPage() {
                         placeholder="Accordion Title"
                       />
                       <div className="flex items-center gap-4">
-                        <span onClick={(e) => { e.stopPropagation(); removeAccordion(idx); }} className="text-red-500 opacity-0 group-hover:opacity-100 hover:scale-110 transition-all">
+                        <span onClick={(e) => { e.stopPropagation(); removeAccordion(idx); }} className="text-red-500 opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:scale-110 transition-all">
                           <Trash2 size={14} />
                         </span>
                         <span className="text-gray-400 text-sm font-light w-4 text-center">{openAccordion === idx ? '−' : '+'}</span>
@@ -1607,7 +1732,7 @@ export default function NewProductPage() {
                         <button
                           type="button"
                           onClick={() => removeFit(idx)}
-                          className="absolute top-3 right-3 p-1.5 bg-red-50 text-red-500 rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-red-100 cursor-pointer"
+                          className="absolute top-3 right-3 p-1.5 bg-red-50 text-red-500 rounded-full opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all hover:bg-red-100 cursor-pointer"
                           title="Delete this silhouette"
                         >
                           <Trash2 size={13} />

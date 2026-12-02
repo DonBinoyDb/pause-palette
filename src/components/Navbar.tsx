@@ -2,10 +2,11 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { User, Search, ShoppingCart, Bookmark, Menu, X, LayoutDashboard, Package, ArrowLeft } from "lucide-react";
+import { User, Search, ShoppingCart, Bookmark, Menu, X, LayoutDashboard, Package, ArrowLeft, ChevronDown, LogOut } from "lucide-react";
 import { useShop } from "@/context/ShopContext";
-import { useSession } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import { usePathname } from "next/navigation";
+import toast from "react-hot-toast";
 
 export default function Navbar({ variant = "light" }: { variant?: "light" | "dark" | "glass" }) {
   const isGlass = variant === "glass";
@@ -24,9 +25,22 @@ export default function Navbar({ variant = "light" }: { variant?: "light" | "dar
   const { data: session, status } = useSession();
   const userRole = (session?.user as any)?.role?.toLowerCase();
   const isAdmin = status === "authenticated" && userRole === "admin";
+  const rawName = session?.user?.name || session?.user?.email?.split("@")[0] || "Account";
+  const firstName = rawName.trim().split(/\s+/)[0];
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileProfileOpen, setMobileProfileOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<"shop" | "discover" | null>(null);
   const pathname = usePathname();
+
+  // Show small toast notification once after logging in
+  useEffect(() => {
+    if (status === "authenticated" && typeof window !== "undefined") {
+      if (sessionStorage.getItem("pp_login_success") === "1") {
+        sessionStorage.removeItem("pp_login_success");
+        toast.success("Logged in successfully!");
+      }
+    }
+  }, [status]);
 
   // When on white background (variant !== "light"), icons and nav text are blue (#4A7DAF)
   const textColor = variant === "light" && !mobileMenuOpen ? "text-white" : "text-[#4A7DAF]";
@@ -37,6 +51,7 @@ export default function Navbar({ variant = "light" }: { variant?: "light" | "dar
   // Close mobile menu and any active dropdown when route changes
   useEffect(() => {
     setMobileMenuOpen(false);
+    setMobileProfileOpen(false);
     setActiveDropdown(null);
   }, [pathname]);
 
@@ -46,6 +61,7 @@ export default function Navbar({ variant = "light" }: { variant?: "light" | "dar
       const target = e.target as HTMLElement | null;
       if (!target?.closest("[data-nav-dropdown]")) {
         setActiveDropdown(null);
+        setMobileProfileOpen(false);
       }
     };
 
@@ -234,52 +250,274 @@ export default function Navbar({ variant = "light" }: { variant?: "light" | "dar
         </div>
 
         {/* Right Icons */}
-        <div className={`flex items-center gap-4 sm:gap-5 md:gap-6 mt-1 z-30 ${iconColor}`}>
-          {isAdmin ? (
-            <Link
-              href="/admin/dashboard"
+        <div className={`flex items-center gap-3.5 sm:gap-5 md:gap-6 mt-1 z-30 ${iconColor}`}>
+          {/* Mobile Profile Button with First Name & Glassmorphism Slide-Down Menu */}
+          <div className="relative md:hidden" data-nav-dropdown>
+            <button
+              type="button"
               suppressHydrationWarning
-              className="hover:opacity-75 transition-opacity flex items-center gap-1.5"
-              aria-label="Admin Dashboard"
-              title="Admin Dashboard"
+              onClick={(e) => {
+                e.stopPropagation();
+                setMobileProfileOpen((prev) => !prev);
+              }}
+              aria-expanded={mobileProfileOpen}
+              aria-label="Account menu"
+              className={`flex items-center gap-1.5 py-1.5 px-2.5 rounded-full backdrop-blur-md border transition-all cursor-pointer text-[11px] tracking-wide font-medium ${
+                variant === "light" && !mobileMenuOpen
+                  ? "bg-white/15 border-white/30 text-white hover:bg-white/25"
+                  : "bg-white/60 border-[#4A7DAF]/25 text-[#4A7DAF] hover:bg-white/80 shadow-2xs"
+              }`}
             >
-              <LayoutDashboard className="w-5 h-5 stroke-[1.5]" />
-              <span className="hidden sm:inline-block text-[10px] tracking-[0.18em] uppercase font-semibold">
-                Dashboard
+              <User className="w-3.5 h-3.5 stroke-[1.6] shrink-0" />
+              <span className="max-w-[78px] truncate">
+                {status === "authenticated" ? firstName : "Sign In"}
               </span>
-            </Link>
-          ) : (
+              <ChevronDown
+                className={`w-3.5 h-3.5 stroke-[1.75] shrink-0 transition-transform duration-300 ${
+                  mobileProfileOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {/* Mobile Profile Glassmorphic Slide-Down Panel */}
+            <div
+              className={`absolute right-0 top-[calc(100%+10px)] w-56 rounded-xl border backdrop-blur-xl overflow-hidden z-50 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-top-right ${
+                variant === "light" && !mobileMenuOpen
+                  ? "bg-black/35 border-white/25 text-white shadow-[0_12px_40px_rgba(0,0,0,0.3)]"
+                  : "bg-white/65 border-white/70 ring-1 ring-black/5 text-gray-800 shadow-[0_12px_40px_rgba(31,38,135,0.12)]"
+              } ${
+                mobileProfileOpen
+                  ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
+                  : "opacity-0 -translate-y-3 scale-95 pointer-events-none"
+              }`}
+            >
+              <div className="p-2 flex flex-col text-[13px]">
+                {status === "authenticated" ? (
+                  <>
+                    <div className={`px-3 py-2 border-b mb-1 ${
+                      variant === "light" && !mobileMenuOpen ? "border-white/15" : "border-gray-200/60"
+                    }`}>
+                      <p className={`text-[10px] tracking-[0.16em] uppercase ${
+                        variant === "light" && !mobileMenuOpen ? "text-white/60" : "text-gray-400"
+                      }`}>Signed in as</p>
+                      <p className={`text-xs font-medium truncate ${
+                        variant === "light" && !mobileMenuOpen ? "text-white" : "text-gray-900"
+                      }`}>{session?.user?.name || firstName}</p>
+                    </div>
+                    {isAdmin && (
+                      <Link
+                        href="/admin/dashboard"
+                        onClick={() => setMobileProfileOpen(false)}
+                        className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg transition-colors ${
+                          variant === "light" && !mobileMenuOpen
+                            ? "hover:bg-white/15 text-white/90 hover:text-white"
+                            : "hover:bg-white/70 text-gray-700 hover:text-black"
+                        }`}
+                      >
+                        <LayoutDashboard className={`w-4 h-4 ${variant === "light" && !mobileMenuOpen ? "text-white/80" : "text-[#4A7DAF]"}`} />
+                        <span>Dashboard</span>
+                      </Link>
+                    )}
+                    <Link
+                      href="/profile"
+                      onClick={() => setMobileProfileOpen(false)}
+                      className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg transition-colors ${
+                        variant === "light" && !mobileMenuOpen
+                          ? "hover:bg-white/15 text-white/90 hover:text-white"
+                          : "hover:bg-white/70 text-gray-700 hover:text-black"
+                      }`}
+                    >
+                      <User className={`w-4 h-4 ${variant === "light" && !mobileMenuOpen ? "text-white/80" : "text-[#4A7DAF]"}`} />
+                      <span>My Profile</span>
+                    </Link>
+                    <Link
+                      href={isAdmin ? "/admin/orders" : "/profile?tab=orders"}
+                      onClick={() => setMobileProfileOpen(false)}
+                      className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg transition-colors ${
+                        variant === "light" && !mobileMenuOpen
+                          ? "hover:bg-white/15 text-white/90 hover:text-white"
+                          : "hover:bg-white/70 text-gray-700 hover:text-black"
+                      }`}
+                    >
+                      <Package className={`w-4 h-4 ${variant === "light" && !mobileMenuOpen ? "text-white/80" : "text-[#4A7DAF]"}`} />
+                      <span>Orders</span>
+                    </Link>
+                    <Link
+                      href="/cart"
+                      onClick={() => setMobileProfileOpen(false)}
+                      className={`flex items-center justify-between px-3 py-2.5 rounded-lg transition-colors ${
+                        variant === "light" && !mobileMenuOpen
+                          ? "hover:bg-white/15 text-white/90 hover:text-white"
+                          : "hover:bg-white/70 text-gray-700 hover:text-black"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <ShoppingCart className={`w-4 h-4 ${variant === "light" && !mobileMenuOpen ? "text-white/80" : "text-[#4A7DAF]"}`} />
+                        <span>Cart</span>
+                      </span>
+                      {cartItemCount > 0 && (
+                        <span className="bg-[#4A7DAF] text-white text-[10px] px-1.5 py-0.5 rounded-full font-sans font-bold">
+                          {cartItemCount}
+                        </span>
+                      )}
+                    </Link>
+                    <Link
+                      href="/saved"
+                      onClick={() => setMobileProfileOpen(false)}
+                      className={`flex items-center justify-between px-3 py-2.5 rounded-lg transition-colors ${
+                        variant === "light" && !mobileMenuOpen
+                          ? "hover:bg-white/15 text-white/90 hover:text-white"
+                          : "hover:bg-white/70 text-gray-700 hover:text-black"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Bookmark className={`w-4 h-4 ${variant === "light" && !mobileMenuOpen ? "text-white/80" : "text-[#4A7DAF]"}`} />
+                        <span>Saved</span>
+                      </span>
+                      {savedItemCount > 0 && (
+                        <span className="bg-[#4A7DAF] text-white text-[10px] px-1.5 py-0.5 rounded-full font-sans font-bold">
+                          {savedItemCount}
+                        </span>
+                      )}
+                    </Link>
+                    <div className={`border-t mt-1 pt-1 ${
+                      variant === "light" && !mobileMenuOpen ? "border-white/15" : "border-gray-200/60"
+                    }`}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMobileProfileOpen(false);
+                          signOut({ callbackUrl: "/" });
+                        }}
+                        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg transition-colors cursor-pointer text-left ${
+                          variant === "light" && !mobileMenuOpen
+                            ? "hover:bg-red-500/20 text-red-200 hover:text-white"
+                            : "hover:bg-red-50/80 text-red-600"
+                        }`}
+                      >
+                        <LogOut className="w-4 h-4" />
+                        <span>Sign Out</span>
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      href="/login"
+                      onClick={() => setMobileProfileOpen(false)}
+                      className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg font-medium transition-colors ${
+                        variant === "light" && !mobileMenuOpen
+                          ? "hover:bg-white/15 text-white"
+                          : "hover:bg-white/70 text-gray-900"
+                      }`}
+                    >
+                      <User className={`w-4 h-4 ${variant === "light" && !mobileMenuOpen ? "text-white/80" : "text-[#4A7DAF]"}`} />
+                      <span>Log In / Sign Up</span>
+                    </Link>
+                    <Link
+                      href="/login?callbackUrl=/profile?tab=orders"
+                      onClick={() => setMobileProfileOpen(false)}
+                      className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg transition-colors ${
+                        variant === "light" && !mobileMenuOpen
+                          ? "hover:bg-white/15 text-white/90"
+                          : "hover:bg-white/70 text-gray-700"
+                      }`}
+                    >
+                      <Package className={`w-4 h-4 ${variant === "light" && !mobileMenuOpen ? "text-white/80" : "text-[#4A7DAF]"}`} />
+                      <span>Orders</span>
+                    </Link>
+                    <Link
+                      href="/cart"
+                      onClick={() => setMobileProfileOpen(false)}
+                      className={`flex items-center justify-between px-3 py-2.5 rounded-lg transition-colors ${
+                        variant === "light" && !mobileMenuOpen
+                          ? "hover:bg-white/15 text-white/90"
+                          : "hover:bg-white/70 text-gray-700"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <ShoppingCart className={`w-4 h-4 ${variant === "light" && !mobileMenuOpen ? "text-white/80" : "text-[#4A7DAF]"}`} />
+                        <span>Cart</span>
+                      </span>
+                      {cartItemCount > 0 && (
+                        <span className="bg-[#4A7DAF] text-white text-[10px] px-1.5 py-0.5 rounded-full font-sans font-bold">
+                          {cartItemCount}
+                        </span>
+                      )}
+                    </Link>
+                    <Link
+                      href="/saved"
+                      onClick={() => setMobileProfileOpen(false)}
+                      className={`flex items-center justify-between px-3 py-2.5 rounded-lg transition-colors ${
+                        variant === "light" && !mobileMenuOpen
+                          ? "hover:bg-white/15 text-white/90"
+                          : "hover:bg-white/70 text-gray-700"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Bookmark className={`w-4 h-4 ${variant === "light" && !mobileMenuOpen ? "text-white/80" : "text-[#4A7DAF]"}`} />
+                        <span>Saved</span>
+                      </span>
+                      {savedItemCount > 0 && (
+                        <span className="bg-[#4A7DAF] text-white text-[10px] px-1.5 py-0.5 rounded-full font-sans font-bold">
+                          {savedItemCount}
+                        </span>
+                      )}
+                    </Link>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Desktop Profile / Admin Icon */}
+          <div className="hidden md:flex items-center gap-6">
+            {isAdmin ? (
+              <Link
+                href="/admin/dashboard"
+                suppressHydrationWarning
+                className="hover:opacity-75 transition-opacity flex items-center gap-1.5"
+                aria-label="Admin Dashboard"
+                title="Admin Dashboard"
+              >
+                <LayoutDashboard className="w-5 h-5 stroke-[1.5]" />
+                <span className="hidden sm:inline-block text-[10px] tracking-[0.18em] uppercase font-semibold">
+                  Dashboard
+                </span>
+              </Link>
+            ) : (
+              <Link
+                href={status === "authenticated" ? "/profile" : "/login"}
+                suppressHydrationWarning
+                className="hover:opacity-70 transition-opacity"
+                aria-label="Profile"
+                title={status === "authenticated" ? "Profile" : "Login"}
+              >
+                <User className="w-5 h-5 stroke-[1.5]" />
+              </Link>
+            )}
+            {/* Order History Icon */}
             <Link
-              href={status === "authenticated" ? "/profile" : "/login"}
+              href={
+                isAdmin
+                  ? "/admin/orders"
+                  : status === "authenticated"
+                    ? "/profile?tab=orders"
+                    : "/login?callbackUrl=/profile?tab=orders"
+              }
               suppressHydrationWarning
               className="hover:opacity-70 transition-opacity"
-              aria-label="Profile"
-              title={status === "authenticated" ? "Profile" : "Login"}
+              aria-label="Order History"
+              title="Order History"
             >
-              <User className="w-5 h-5 stroke-[1.5]" />
+              <Package className="w-5 h-5 stroke-[1.5]" />
             </Link>
-          )}
-          {/* Order History Icon */}
-          <Link
-            href={
-              isAdmin
-                ? "/admin/orders"
-                : status === "authenticated"
-                  ? "/profile?tab=orders"
-                  : "/login?callbackUrl=/profile?tab=orders"
-            }
-            suppressHydrationWarning
-            className="hover:opacity-70 transition-opacity"
-            aria-label="Order History"
-            title="Order History"
-          >
-            <Package className="w-5 h-5 stroke-[1.5]" />
-          </Link>
+          </div>
 
           <Link href="/search" suppressHydrationWarning className="hover:opacity-70 transition-opacity" aria-label="Search">
             <Search className="w-5 h-5 stroke-[1.5]" />
           </Link>
-          <Link href="/cart" suppressHydrationWarning className="hover:opacity-70 transition-opacity relative" aria-label="Cart">
+          <Link href="/cart" suppressHydrationWarning className="hidden md:inline-flex hover:opacity-70 transition-opacity relative" aria-label="Cart">
             <ShoppingCart className="w-5 h-5 stroke-[1.5]" />
             {cartItemCount > 0 && (
               <span className="absolute -top-1.5 -right-2 bg-[#4A7DAF] text-white text-[9px] w-4 h-4 flex items-center justify-center rounded-full font-sans font-bold shadow-xs">
@@ -287,7 +525,7 @@ export default function Navbar({ variant = "light" }: { variant?: "light" | "dar
               </span>
             )}
           </Link>
-          <Link href="/saved" suppressHydrationWarning className="hover:opacity-70 transition-opacity relative" aria-label="Saved items">
+          <Link href="/saved" suppressHydrationWarning className="hidden md:inline-flex hover:opacity-70 transition-opacity relative" aria-label="Saved items">
             <Bookmark className="w-5 h-5 stroke-[1.5]" />
             {savedItemCount > 0 && (
               <span className="absolute -top-1.5 -right-2 bg-[#4A7DAF] text-white text-[9px] w-4 h-4 flex items-center justify-center rounded-full font-sans font-bold shadow-xs">

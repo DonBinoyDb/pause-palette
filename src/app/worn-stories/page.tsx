@@ -39,6 +39,16 @@ export default async function WornStoriesPage() {
         {/* 2-Column Layout: Reviews on the Left, Share Story Form on the Right */}
         <WornStoriesLayout reviews={reviews} />
 
+        {/* Worn Stories Illustration below boxes */}
+        <div className="mt-12 md:mt-16 flex justify-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/worn-stories.png"
+            alt="Worn Stories Illustration"
+            className="w-full max-w-2xl md:max-w-3xl h-auto object-contain"
+          />
+        </div>
+
       </div>
 
       <Footer />

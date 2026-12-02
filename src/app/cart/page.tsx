@@ -2,11 +2,12 @@
 
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import BackButton from "@/components/BackButton";
 import { useShop } from "@/context/ShopContext";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Minus, Plus, X, ArrowRight, ArrowLeft, ShoppingBag } from "lucide-react";
+import { Minus, Plus, X, ArrowRight, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 
 export default function CartPage() {
@@ -80,56 +81,61 @@ export default function CartPage() {
   const totalQuantity = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <main className="flex min-h-screen flex-col bg-[#F9F8F6]">
+    <main className="flex min-h-screen flex-col bg-white">
       <Navbar variant="dark" />
-      
-      <div className="pt-28 md:pt-36 pb-20 px-4 sm:px-8 md:px-12 lg:px-16 container mx-auto w-full max-w-[1300px] flex-1">
-        
-        {/* Compact Editorial Header */}
-        <div className="flex flex-col sm:flex-row justify-between sm:items-end mb-6 md:mb-8 border-b border-[#E8E6E1] pb-4 md:pb-5 gap-3">
-          <div>
-            <div className="flex items-center gap-3">
-              <h1 className="font-garamond text-2xl sm:text-3xl md:text-4xl text-[#2C2B29] tracking-tight">
-                Your Bag
-              </h1>
-              <span className="text-[11px] font-sans font-semibold tracking-wider px-2.5 py-0.5 rounded-full bg-[#EFECE6] text-[#5C5A58]">
-                {totalQuantity} {totalQuantity === 1 ? 'item' : 'items'}
-              </span>
-            </div>
-            <p className="text-[#8B8985] text-[11px] tracking-[0.18em] uppercase mt-1">
-              Carefully selected for slow living
+
+      {/* Centered Editorial Hero Header (matching Saved & Shop pages) */}
+      <div className="pt-28 md:pt-36 pb-8 md:pb-12 px-6 bg-white border-b border-gray-100">
+        <div className="container mx-auto w-full max-w-[1200px]">
+          <div className="mb-4">
+            <BackButton fallbackHref="/shop/all" />
+          </div>
+          <div className="text-center">
+            <h1 className="font-garamond text-[16px] md:text-[18px] text-gray-500 font-semibold tracking-[0.2em] uppercase mb-2">
+              Your Bag
+            </h1>
+            <p className="font-garamond text-[14px] md:text-[15px] italic text-gray-400">
+              {totalQuantity === 0
+                ? "Your shopping bag is empty."
+                : `${totalQuantity} ${totalQuantity === 1 ? "piece" : "pieces"} carefully selected for slow living.`}
             </p>
           </div>
-          <Link 
-            href="/collections" 
-            className="group inline-flex items-center gap-2 text-[11px] tracking-[0.16em] uppercase text-[#8B8985] hover:text-[#2C2B29] transition-colors"
-          >
-            <ArrowLeft size={13} className="group-hover:-translate-x-1 transition-transform" />
-            <span>Continue Shopping</span>
-          </Link>
         </div>
+      </div>
 
+      <div className="py-12 md:py-16 px-4 md:px-8 lg:px-16 container mx-auto w-full max-w-[1200px] flex-1">
         {cart.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="w-14 h-14 rounded-full bg-[#EFECE6] flex items-center justify-center text-[#8B8985] mb-5">
+          <div className="flex flex-col items-center justify-center py-20 px-6 text-center max-w-lg mx-auto">
+            <div className="w-14 h-14 rounded-full bg-[#F4F8FB] border border-[#79A7D3]/20 flex items-center justify-center text-[#79A7D3] mb-5 shadow-2xs">
               <ShoppingBag size={22} strokeWidth={1.5} />
             </div>
-            <p className="font-garamond text-2xl text-[#2C2B29] mb-3">Your bag is currently empty.</p>
-            <p className="text-[#8B8985] text-xs max-w-sm mb-8">
+            <h2 className="font-garamond text-2xl md:text-3xl text-gray-800 font-normal mb-3">
+              Your bag is empty
+            </h2>
+            <p className="font-garamond text-[14.5px] md:text-[15.5px] italic text-gray-500 leading-relaxed max-w-md mb-8">
               Discover our latest pieces and timeless essentials to begin curating your wardrobe.
             </p>
-            <Link 
-              href="/collections"
-              className="bg-[#2C2B29] hover:bg-black text-white px-7 py-3 text-[11px] tracking-[0.18em] uppercase font-semibold transition-colors rounded-xs shadow-xs"
-            >
-              Explore Collections
-            </Link>
+            <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+              <Link
+                href="/shop/new-in"
+                className="w-full sm:w-auto bg-[#79A7D3] hover:bg-[#6895C2] text-white font-garamond uppercase tracking-widest text-[13px] md:text-[13.5px] py-3.5 px-8 rounded-none sm:rounded-xs shadow-xs transition-colors flex items-center justify-center gap-2 font-medium cursor-pointer"
+              >
+                <span>Discover New In</span>
+                <ArrowRight size={14} />
+              </Link>
+              <Link
+                href="/collections"
+                className="w-full sm:w-auto border border-[#79A7D3] bg-white hover:bg-[#F4F8FB] text-[#79A7D3] font-garamond uppercase tracking-widest text-[13px] md:text-[13.5px] py-3.5 px-8 rounded-none sm:rounded-xs transition-colors flex items-center justify-center font-medium cursor-pointer"
+              >
+                Explore Collections
+              </Link>
+            </div>
           </div>
         ) : (
-          <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 xl:gap-16 items-start">
+          <div className="flex flex-col lg:flex-row gap-10 lg:gap-14 items-start">
             
-            {/* Compact, Tight Cart Items with Sleek Scrollable Container for 20+ items */}
-            <div className="flex-1 w-full flex flex-col divide-y divide-[#E8E6E1]/70 lg:max-h-[calc(100vh-210px)] lg:overflow-y-auto lg:pr-3 [scrollbar-width:thin] scrollbar-thin">
+            {/* Cart Items List */}
+            <div className="flex-1 w-full flex flex-col divide-y divide-gray-100">
               {cart.map((item) => {
                 const isCurated = Boolean(
                   item.curatedDetails?.isCurated ||
@@ -141,47 +147,47 @@ export default function CartPage() {
                 return (
                   <div 
                     key={item.id} 
-                    className="group flex gap-3.5 sm:gap-4 py-3.5 sm:py-4 items-start relative hover:bg-white/40 transition-colors px-1 sm:px-2 rounded-xs"
+                    className="group flex gap-4 sm:gap-6 py-6 first:pt-0 items-start relative"
                   >
-                    {/* Compact Product Thumbnail */}
+                    {/* Product Thumbnail */}
                     <Link 
                       href={itemHref}
-                      className="w-16 sm:w-20 aspect-[3/4] bg-[#F2F0ED] shrink-0 overflow-hidden rounded-xs relative block mt-0.5"
+                      className="w-22 sm:w-28 aspect-[3/4] bg-[#F7F6F4] shrink-0 overflow-hidden relative block border border-gray-100"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img 
                         src={item.image} 
                         alt={item.name} 
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out" 
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" 
                       />
                     </Link>
                     
-                    {/* Product Details - Tight & Compact */}
+                    {/* Product Details */}
                     <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
-                      <div className="flex justify-between items-start gap-2">
+                      <div className="flex justify-between items-start gap-3">
                         <div className="min-w-0 pr-1 w-full">
                           {isCurated && (
-                            <div className="flex items-center gap-1.5 mb-1">
-                              <span className="text-[9px] uppercase tracking-[0.14em] font-semibold text-[#4E7185] bg-[#EAF0F6] px-1.5 py-0.5 rounded-xs">
+                            <div className="flex items-center gap-2 mb-1.5">
+                              <span className="text-[10px] uppercase tracking-[0.16em] font-medium text-[#4A7DAF] bg-[#F4F8FB] border border-[#DCE8F3] px-2 py-0.5">
                                 Curated Piece
                               </span>
                               {item.curatedDetails?.modeTitle && (
-                                <span className="text-[9px] uppercase tracking-wider text-[#8B8985] font-sans">
-                                  • {item.curatedDetails.modeTitle}
+                                <span className="text-[11px] font-garamond italic text-gray-400">
+                                  {item.curatedDetails.modeTitle}
                                 </span>
                               )}
                             </div>
                           )}
 
-                          <div className="flex items-center gap-2 flex-wrap">
+                          <div className="flex items-center gap-2.5 flex-wrap">
                             <Link 
                               href={itemHref} 
-                              className="font-serif text-sm sm:text-base text-[#2C2B29] hover:text-[#79A7D3] transition-colors block font-normal leading-snug"
+                              className="font-garamond text-lg sm:text-xl text-gray-900 hover:text-[#79A7D3] transition-colors block font-normal leading-snug"
                             >
                               {item.name}
                             </Link>
                             {item.isOutOfStock && (
-                              <span className="text-[9px] uppercase tracking-[0.14em] font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-xs">
+                              <span className="text-[9.5px] uppercase tracking-[0.15em] font-medium text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5">
                                 Out of Stock
                               </span>
                             )}
@@ -189,28 +195,28 @@ export default function CartPage() {
                           
                           {/* Rich Specs for Curated Piece */}
                           {item.curatedDetails ? (
-                            <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] sm:text-[11px] text-[#6B6864] bg-[#F7F6F3] px-2.5 py-1.5 rounded-xs border border-[#ECEAE5]">
-                              <span>Fit: <strong className="text-[#2C2B29] font-medium">{item.curatedDetails.audience}</strong></span>
+                            <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-gray-500 font-garamond">
+                              <span>Fit: <span className="text-gray-800">{item.curatedDetails.audience}</span></span>
                               {item.curatedDetails.technique && (
                                 <>
-                                  <span className="w-1 h-1 rounded-full bg-[#D1CFCA]" />
-                                  <span>Technique: <strong className="text-[#2C2B29] font-medium">{item.curatedDetails.technique}</strong></span>
+                                  <span className="text-gray-300">•</span>
+                                  <span>Technique: <span className="text-gray-800">{item.curatedDetails.technique}</span></span>
                                 </>
                               )}
                               {item.curatedDetails.pieceName && (
                                 <>
-                                  <span className="w-1 h-1 rounded-full bg-[#D1CFCA]" />
-                                  <span>Piece: <strong className="text-[#2C2B29] font-medium">{item.curatedDetails.pieceName}</strong></span>
+                                  <span className="text-gray-300">•</span>
+                                  <span>Piece: <span className="text-gray-800">{item.curatedDetails.pieceName}</span></span>
                                 </>
                               )}
-                              <span className="w-1 h-1 rounded-full bg-[#D1CFCA]" />
-                              <span>Silhouette: <strong className="text-[#2C2B29] font-medium">{item.curatedDetails.silhouetteName}</strong></span>
-                              <span className="w-1 h-1 rounded-full bg-[#D1CFCA]" />
-                              <span>Size: <strong className="text-[#2C2B29] font-medium">{item.size}</strong></span>
+                              <span className="text-gray-300">•</span>
+                              <span>Silhouette: <span className="text-gray-800">{item.curatedDetails.silhouetteName}</span></span>
+                              <span className="text-gray-300">•</span>
+                              <span>Size: <span className="text-gray-800">{item.size}</span></span>
                               {item.curatedDetails.colorName && (
                                 <>
-                                  <span className="w-1 h-1 rounded-full bg-[#D1CFCA]" />
-                                  <span className="inline-flex items-center gap-1">
+                                  <span className="text-gray-300">•</span>
+                                  <span className="inline-flex items-center gap-1.5">
                                     Linen:{" "}
                                     {item.curatedDetails.colorImage ? (
                                       // eslint-disable-next-line @next/next/no-img-element
@@ -225,25 +231,25 @@ export default function CartPage() {
                                         style={{ backgroundColor: item.curatedDetails.colorHex }}
                                       />
                                     ) : null}
-                                    <strong className="text-[#2C2B29] font-medium">{item.curatedDetails.colorName}</strong>
+                                    <span className="text-gray-800">{item.curatedDetails.colorName}</span>
                                   </span>
                                 </>
                               )}
                               {item.curatedDetails.theme && (
-                                <div className="w-full mt-1 pt-1 border-t border-[#E8E6E1]/60 text-[10px] italic text-[#4E7185]">
+                                <div className="w-full mt-1 text-[12px] italic text-[#4A7DAF]">
                                   Theme: &ldquo;{item.curatedDetails.theme}&rdquo;
                                 </div>
                               )}
                             </div>
                           ) : (
-                            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] sm:text-[11px] tracking-wider uppercase text-[#8B8985] mt-1">
-                              <span>Size: <strong className="text-[#2C2B29] font-medium">{item.size}</strong></span>
-                              <span className="w-1 h-1 rounded-full bg-[#D1CFCA]" />
-                              <span>Fit: <strong className="text-[#2C2B29] font-medium">{item.silhouette.replace(/-/g, ' ')}</strong></span>
+                            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-gray-500 font-garamond mt-1.5">
+                              <span>Size: <span className="text-gray-900 font-medium">{item.size}</span></span>
+                              <span className="text-gray-300">•</span>
+                              <span>Silhouette: <span className="text-gray-900 font-medium">{item.silhouette.replace(/-/g, ' ')}</span></span>
                               {item.color && (
                                 <>
-                                  <span className="w-1 h-1 rounded-full bg-[#D1CFCA]" />
-                                  <span>Variant: <strong className="text-[#4E7185] bg-[#EAF0F6] px-1.5 py-0.5 rounded-xs font-semibold">{item.color}</strong></span>
+                                  <span className="text-gray-300">•</span>
+                                  <span>Variant: <span className="text-gray-900 font-medium">{item.color}</span></span>
                                 </>
                               )}
                             </div>
@@ -253,115 +259,122 @@ export default function CartPage() {
                         {/* Remove Button */}
                         <button 
                           onClick={() => removeFromCart(item.id)}
-                          className="text-[#B5B3AE] hover:text-[#D14F4F] p-1 transition-colors shrink-0"
+                          className="text-gray-400 hover:text-red-500 p-1.5 transition-colors shrink-0 cursor-pointer"
                           aria-label={`Remove ${item.name}`}
                           title="Remove item"
                         >
-                          <X size={15} strokeWidth={1.5} />
+                          <X size={16} strokeWidth={1.5} />
                         </button>
                       </div>
                     
-                    {/* Quantity & Price Row */}
-                    <div className="flex items-center justify-between mt-2.5 pt-1">
-                      {/* Compact Quantity Stepper */}
-                      <div className="flex items-center gap-2">
-                        <span className="text-[10px] tracking-wider uppercase text-[#8B8985] font-sans">Qty</span>
-                        <div className="flex items-center border border-[#E8E6E1] bg-white rounded-full px-1.5 py-0.5 shadow-2xs">
-                          <button 
-                            type="button"
-                            onClick={() => updateQuantity(item.id, item.quantity - 1)} 
-                            className="p-0.5 text-[#8B8985] hover:text-[#2C2B29] transition-colors"
-                            aria-label="Decrease quantity"
-                          >
-                            <Minus size={11} />
-                          </button>
-                          <span className="w-5 text-center text-xs font-medium text-[#2C2B29]">
-                            {item.quantity}
-                          </span>
-                          <button 
-                            type="button"
-                            onClick={() => updateQuantity(item.id, item.quantity + 1)} 
-                            className="p-0.5 text-[#8B8985] hover:text-[#2C2B29] transition-colors"
-                            aria-label="Increase quantity"
-                          >
-                            <Plus size={11} />
-                          </button>
-                        </div>
-                      </div>
-                      
-                      {/* Line Item Total */}
-                      <div className="text-right">
-                        <div className="font-garamond text-sm sm:text-base text-[#2C2B29] font-medium">
-                          ₹ {(item.price * item.quantity).toLocaleString("en-IN")}
-                        </div>
-                        {item.quantity > 1 && (
-                          <div className="text-[10px] text-[#8B8985] font-garamond">
-                            ₹ {item.price.toLocaleString("en-IN")} each
+                      {/* Quantity & Price Row */}
+                      <div className="flex items-center justify-between mt-4 pt-2">
+                        {/* Minimalist Quantity Stepper */}
+                        <div className="flex items-center gap-3">
+                          <span className="text-xs text-gray-400 font-garamond">Qty:</span>
+                          <div className="flex items-center border border-gray-200 bg-white">
+                            <button 
+                              type="button"
+                              onClick={() => updateQuantity(item.id, item.quantity - 1)} 
+                              className="px-2.5 py-1.5 text-gray-500 hover:text-gray-900 transition-colors cursor-pointer"
+                              aria-label="Decrease quantity"
+                            >
+                              <Minus size={11} />
+                            </button>
+                            <span className="w-7 text-center text-sm font-garamond text-gray-900">
+                              {item.quantity}
+                            </span>
+                            <button 
+                              type="button"
+                              onClick={() => updateQuantity(item.id, item.quantity + 1)} 
+                              className="px-2.5 py-1.5 text-gray-500 hover:text-gray-900 transition-colors cursor-pointer"
+                              aria-label="Increase quantity"
+                            >
+                              <Plus size={11} />
+                            </button>
                           </div>
-                        )}
+                        </div>
+                        
+                        {/* Line Item Total */}
+                        <div className="text-right">
+                          <div className="font-garamond text-lg sm:text-xl text-gray-900 font-medium">
+                            ₹{(item.price * item.quantity).toLocaleString("en-IN")}
+                          </div>
+                          {item.quantity > 1 && (
+                            <div className="text-xs text-gray-400 font-garamond italic">
+                              ₹{item.price.toLocaleString("en-IN")} each
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
             </div>
 
-            {/* Tight Order Summary */}
-            <div className="w-full lg:w-[360px] xl:w-[380px] shrink-0 sticky top-28 md:top-36">
-              <div className="bg-[#F2F0ED] p-5 sm:p-6 md:p-7 rounded-sm border border-[#E8E6E1]/80">
-                <h2 className="text-[11px] tracking-[0.2em] uppercase font-semibold text-[#8B8985] mb-5">
+            {/* Clean Editorial Order Summary */}
+            <div className="w-full lg:w-[380px] shrink-0 sticky top-28 md:top-36">
+              <div className="bg-white p-6 sm:p-8 border border-[#DCE8F3] shadow-xs">
+                <h2 className="font-garamond text-xs tracking-[0.2em] uppercase font-semibold text-gray-500 mb-6 pb-3 border-b border-gray-100">
                   Order Summary
                 </h2>
                 
-                <div className="flex flex-col gap-3 text-xs sm:text-sm text-[#5C5A58] mb-5 border-b border-[#E8E6E1] pb-5">
+                <div className="flex flex-col gap-3.5 text-sm text-gray-600 font-garamond mb-6 border-b border-gray-100 pb-6">
                   <div className="flex justify-between items-center">
                     <span>Subtotal ({totalQuantity} {totalQuantity === 1 ? 'item' : 'items'})</span>
-                    <span className="font-garamond text-base text-[#2C2B29] font-medium">
-                      ₹ {cartTotal.toLocaleString("en-IN")}
+                    <span className="text-base text-gray-900 font-medium">
+                      ₹{cartTotal.toLocaleString("en-IN")}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span>Shipping</span>
-                    <span className="text-[11px] italic text-[#8B8985]">Calculated at checkout</span>
+                    <span className="text-xs italic text-gray-400">Calculated at checkout</span>
                   </div>
                 </div>
                 
-                <div className="flex justify-between items-baseline mb-6">
-                  <span className="text-xs tracking-wider uppercase font-semibold text-[#2C2B29]">
+                <div className="flex justify-between items-baseline mb-7">
+                  <span className="font-garamond text-xs tracking-[0.18em] uppercase font-semibold text-gray-700">
                     Estimated Total
                   </span>
-                  <span className="font-garamond text-2xl md:text-3xl text-[#2C2B29] font-medium">
-                    ₹ {cartTotal.toLocaleString("en-IN")}
+                  <span className="font-garamond text-2xl md:text-3xl text-gray-900 font-medium">
+                    ₹{cartTotal.toLocaleString("en-IN")}
                   </span>
                 </div>
                 
-                {cart.some((i) => i.isOutOfStock) ? (
-                  <div className="space-y-2">
-                    <button
-                      type="button"
-                      disabled
-                      className="w-full bg-gray-200 text-gray-500 py-3.5 px-5 flex items-center justify-center rounded-xs text-xs tracking-[0.16em] uppercase font-semibold cursor-not-allowed"
+                <div className="flex flex-col gap-2.5">
+                  {cart.some((i) => i.isOutOfStock) ? (
+                    <div className="space-y-2">
+                      <button
+                        type="button"
+                        disabled
+                        className="w-full bg-gray-100 border border-gray-200 text-gray-400 py-4 px-6 flex items-center justify-center font-garamond text-xs tracking-[0.18em] uppercase font-medium cursor-not-allowed"
+                      >
+                        Out of Stock Item in Bag
+                      </button>
+                      <p className="text-xs text-rose-600 text-center font-garamond">
+                        Please remove out-of-stock items before checking out.
+                      </p>
+                    </div>
+                  ) : (
+                    <Link 
+                      href="/checkout"
+                      className="w-full group border border-[#79A7D3] bg-[#79A7D3] hover:bg-[#6894BE] text-white py-4 px-6 flex items-center justify-center gap-2 transition-all duration-200 font-garamond text-xs sm:text-[13px] tracking-[0.18em] uppercase font-medium shadow-xs"
                     >
-                      Out of Stock Item in Bag
-                    </button>
-                    <p className="text-[11px] text-rose-600 text-center">
-                      Please remove out-of-stock items before checking out.
-                    </p>
-                  </div>
-                ) : (
-                  <Link 
-                    href="/checkout"
-                    className="w-full group bg-[#79A7D3] hover:bg-[#6895C2] text-white py-3.5 px-5 flex items-center justify-between transition-all duration-300 rounded-xs shadow-xs"
+                      <span>Proceed to Checkout</span>
+                      <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                    </Link>
+                  )}
+
+                  <Link
+                    href="/collections"
+                    className="w-full border border-[#79A7D3] bg-white hover:bg-[#F4F8FB] text-[#79A7D3] py-3.5 px-6 flex items-center justify-center transition-all duration-200 font-garamond text-xs sm:text-[13px] tracking-[0.18em] uppercase font-medium"
                   >
-                    <span className="text-xs tracking-[0.16em] uppercase font-semibold">
-                      Proceed to Checkout
-                    </span>
-                    <ArrowRight size={14} className="group-hover:translate-x-1.5 transition-transform" />
+                    Continue Browsing
                   </Link>
-                )}
+                </div>
                 
-                <p className="mt-4 text-center text-[10px] text-[#8B8985] italic font-sans">
+                <p className="mt-5 text-center text-xs text-gray-400 italic font-garamond">
                   Orders are personally coordinated and verified via WhatsApp.
                 </p>
               </div>

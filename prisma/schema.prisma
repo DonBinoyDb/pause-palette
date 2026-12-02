@@ -114,6 +114,7 @@ model Product {
   price         Float
   images        String[]
   imageFit      String?     @default("cover")
+  imagePositions Json?      // e.g., { "https://...": { x: 50, y: 50 } }
   hasSilhouette Boolean     @default(false)
   fits          Json?       // e.g., [{ name: "Fit Name", iconUrl: "url" }]
   accordions    Json?       // e.g., [{ title: "Details", content: "..." }]

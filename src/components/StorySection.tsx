@@ -34,20 +34,20 @@ export default function StorySection() {
           </Link>
 
           {/* The Making Journal */}
-          <Link href="/discover/making-journal" className="flex flex-col md:flex-row items-start text-left gap-6 md:gap-10 group">
+          <Link href="/discover/making-journal" className="flex flex-col md:flex-row items-center md:items-start text-center md:text-left gap-6 md:gap-10 group hover:opacity-80 transition-opacity">
             {/* SVG Illustration */}
-            <div className="w-64 h-64 relative shrink-0 transition-transform duration-500 group-hover:scale-105">
+            <div className="w-52 h-52 sm:w-60 sm:h-60 md:w-64 md:h-64 relative shrink-0 transition-transform duration-500 group-hover:scale-105 overflow-hidden md:overflow-visible flex items-center justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/art1.svg"
                 alt="Making Journal Illustration"
-                className="w-full h-full object-contain scale-[1.35] opacity-100 object-top"
+                className="w-full h-full object-contain scale-100 md:scale-[1.3] opacity-100 object-top"
               />
             </div>
 
-            <div className="pt-2 md:pt-0 flex flex-col items-start text-left md:pl-8 lg:pl-12">
-              <h2 className="text-[13px] tracking-[0.2em] text-gray-500 uppercase mb-4 group-hover:text-gray-900 transition-colors leading-none md:mt-1 text-left">THE MAKING JOURNAL</h2>
-              <p className="text-[17px] leading-relaxed text-gray-800 text-left mb-6" style={{ fontFamily: "'EB Garamond', Garamond, serif" }}>
+            <div className="pt-2 md:pt-0 flex flex-col items-center md:items-start text-center md:text-left md:pl-8 lg:pl-12">
+              <h2 className="text-[13px] tracking-[0.2em] text-gray-500 uppercase mb-4 group-hover:text-gray-900 transition-colors leading-none md:mt-1 text-center md:text-left">THE MAKING JOURNAL</h2>
+              <p className="text-[17px] leading-relaxed text-gray-800 text-center md:text-left mb-6" style={{ fontFamily: "'EB Garamond', Garamond, serif" }}>
                 A glimpse into the process behind<br />
                 every piece.<br />
               </p>

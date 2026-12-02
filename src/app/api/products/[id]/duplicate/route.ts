@@ -40,6 +40,7 @@ export async function POST(
         price: original.price,
         images: original.images || [],
         imageFit: original.imageFit || "cover",
+        imagePositions: (original.imagePositions as any) || {},
         hasSilhouette: original.hasSilhouette,
         fits: (original.fits as any) || [],
         accordions: (original.accordions as any) || [],
