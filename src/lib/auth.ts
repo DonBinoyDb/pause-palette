@@ -64,6 +64,11 @@ export const authOptions: NextAuthOptions = {
     error: "/login",
   },
   debug: process.env.NODE_ENV === "development",
+  logger: {
+    error(code, metadata) {
+      console.error("[NEXTAUTH_ERROR]", code, metadata);
+    },
+  },
   session: {
     strategy: "jwt",
   },

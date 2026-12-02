@@ -83,6 +83,19 @@ export default function Configurator() {
   const [inspectSilId, setInspectSilId] = useState<string>("");
   const [showMaterialModal, setShowMaterialModal] = useState(false);
   const [inspectColorId, setInspectColorId] = useState<string | null>(null);
+  const [whatsappNumber, setWhatsappNumber] = useState("917907629021");
+
+  useEffect(() => {
+    fetch("/api/settings/contact")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.whatsappNumber) {
+          const digits = data.whatsappNumber.replace(/\D/g, "");
+          if (digits) setWhatsappNumber(digits);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -296,34 +309,30 @@ export default function Configurator() {
       toast.error("Tell us about your theme, idea or inspiration...");
       return;
     }
+
+    const audienceLabel = audience === "men" ? "Men" : "Women";
+    const lines = [
+      "Hello Pause Palette!",
+      "",
+      "I would like to share a Theme-Based Embroidery request:",
+      "",
+      `Mode: Theme-Based Embroidery`,
+      `Fit: ${audienceLabel}`,
+      `Silhouette: ${activeSilhouette.name}`,
+      `Size: ${size}`,
+      `Linen Colour: ${activeColor.name}${activeColor.adjustment > 0 ? ` (+₹${activeColor.adjustment})` : ""}`,
+      `Starting Price: ₹${calculatedPrice.toLocaleString("en-IN")}+`,
+      "",
+      `Theme / Idea:`,
+      themeText.trim(),
+    ];
+
+    const waUrl = `https://wa.me/${whatsappNumber || "917907629021"}?text=${encodeURIComponent(lines.join("\n"))}`;
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+
     setThemeSubmitted(true);
-
-    const curatedDetails = {
-      isCurated: true,
-      mode: "embroidery",
-      modeTitle: "Theme-Based Embroidery",
-      audience: audience === "men" ? "Men" : "Women",
-      silhouetteName: activeSilhouette.name,
-      silhouetteId: activeSilhouette.id,
-      size,
-      colorId: activeColor.id,
-      colorName: activeColor.name,
-      colorHex: activeColor.hex,
-      colorImage: activeColor.image || undefined,
-      colorAdjustment: activeColor.adjustment,
-      theme: themeText.trim(),
-    };
-
-    addToCart({
-      productId: `curated-theme-${Date.now()}`,
-      name: `Curated Piece (Theme-Based Embroidery)`,
-      price: calculatedPrice,
-      image: "/images/needle.png",
-      size,
-      silhouette: `${activeSilhouette.name} | ${activeColor.name} Linen | Theme: "${themeText.trim().slice(0, 50)}${themeText.length > 50 ? "..." : ""}"`,
-      curatedDetails,
-    });
-    toast.success("Theme request submitted and added to cart!");
+    toast.success("Opening WhatsApp with your theme details!");
+    setTimeout(() => setThemeSubmitted(false), 3000);
   };
 
   if (loading) {
@@ -654,20 +663,15 @@ export default function Configurator() {
                     <button
                       type="button"
                       onClick={() => {
-                        if (isSelected) {
-                          setInspectColorId(color.id);
-                          setShowMaterialModal(true);
-                        } else {
-                          setSelectedColorId(color.id);
-                        }
+                        setSelectedColorId(color.id);
+                        setInspectColorId(color.id);
+                        setShowMaterialModal(true);
                       }}
                       className="flex flex-col items-center gap-1.5 cursor-pointer focus:outline-none"
                       title={
-                        isSelected
-                          ? `Click to view ${color.name} fabric details`
-                          : color.adjustment > 0
-                          ? `${color.name} (+₹${color.adjustment})`
-                          : color.name
+                        color.adjustment > 0
+                          ? `${color.name} (+₹${color.adjustment}) — Click for details`
+                          : `${color.name} — Click for details`
                       }
                     >
                       <div
@@ -691,32 +695,12 @@ export default function Configurator() {
                             }}
                           />
                         )}
-                        {isSelected && (
-                          <div className="absolute inset-0 bg-black/15 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                            <svg className="w-3.5 h-3.5 text-white drop-shadow-sm" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
-                            </svg>
-                          </div>
-                        )}
                       </div>
                       <span className={`text-[12.5px] md:text-[13px] font-garamond uppercase tracking-wider text-center leading-tight transition-colors ${
                         isSelected ? "text-[#79A7D3] font-semibold" : "text-gray-700 font-medium"
                       }`}>
                         {color.name}
                       </span>
-                    </button>
-                    {/* Direct Material Details Trigger */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setInspectColorId(color.id);
-                        setShowMaterialModal(true);
-                      }}
-                      className="text-[10px] text-gray-400 hover:text-gray-900 underline font-garamond tracking-wider cursor-pointer -mt-0.5 transition-colors"
-                      title={`Inspect ${color.name} fabric texture`}
-                    >
-                      View fabric
                     </button>
                   </div>
                 );

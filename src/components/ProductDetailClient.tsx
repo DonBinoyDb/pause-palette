@@ -546,13 +546,13 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
             </div>
 
             {/* Content */}
-            <div className="flex-1 overflow-y-auto p-6 md:p-8">
+            <div className="flex-1 overflow-y-auto p-6 md:p-8 font-garamond">
               {product.fitGuideDescription ? (
-                <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap mb-8 font-serif">
+                <p className="text-sm md:text-[15px] text-gray-600 leading-relaxed whitespace-pre-wrap mb-8 font-garamond">
                   {product.fitGuideDescription}
                 </p>
               ) : (
-                <p className="text-sm text-gray-500 italic mb-8 font-serif">
+                <p className="text-sm md:text-[15px] text-gray-500 italic mb-8 font-garamond">
                   Fit guide description is not available for this piece yet.
                 </p>
               )}
@@ -671,7 +671,7 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
                     </div>
 
                     {/* 2. Middle: Description Paragraph */}
-                    <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap mb-8 font-serif">
+                    <p className="text-sm md:text-[15px] text-gray-600 leading-relaxed whitespace-pre-wrap mb-8 font-garamond">
                       {getFitDesc()}
                     </p>
 
@@ -689,7 +689,7 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
                           <span className="font-garamond text-sm uppercase tracking-widest text-gray-500 mb-1">
                             Fit Guide
                           </span>
-                          <span className="text-xs font-serif italic text-gray-400">
+                          <span className="text-xs font-garamond italic text-gray-400">
                             Fit guide image not uploaded for this cut yet.
                           </span>
                         </div>
@@ -708,7 +708,7 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
                         }
                         setIsSilhouetteDrawerOpen(false);
                       }}
-                      className="w-full border border-[#79A7D3] bg-white hover:bg-[#F4F8FB] text-[#79A7D3] font-serif text-lg tracking-wide py-3.5 px-4 transition-all duration-200 cursor-pointer shadow-xs active:scale-[0.99] font-medium"
+                      className="w-full border border-[#79A7D3] bg-white hover:bg-[#F4F8FB] text-[#79A7D3] font-garamond text-lg tracking-wide py-3.5 px-4 transition-all duration-200 cursor-pointer shadow-xs active:scale-[0.99] font-medium"
                     >
                       Confirm Silhouette
                     </button>
