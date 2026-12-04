@@ -1,5 +1,8 @@
 "use client";
 
+import AvailableSilhouettes from "@/components/admin/AvailableSilhouettes";
+import { ProductSilhouette, silhouetteNameKey } from "@/lib/silhouetteLibrary";
+
 import { useState, useRef, useEffect } from "react";
 import { ArrowLeft, Upload, X, Trash2, Check, Eye, EyeOff, Save, Plus, Info, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, RotateCw, Move } from "lucide-react";
 import toast from "react-hot-toast";
@@ -62,14 +65,7 @@ export default function NewProductPage() {
 
   // Fits
   const [hasSilhouette, setHasSilhouette] = useState(false);
-  const [fits, setFits] = useState<{
-    name: string;
-    iconUrl: string;
-    image?: string;
-    description?: string;
-    fitGuideDescription?: string;
-    fitGuideImage?: string;
-  }[]>([]);
+  const [fits, setFits] = useState<ProductSilhouette[]>([]);
 
   // Accordions
   const defaultAccordions = [
@@ -343,6 +339,11 @@ export default function NewProductPage() {
       setUploadingFitCardFitGuideIndex(null);
       e.target.value = "";
     }
+  };
+
+  const addAvailableSilhouette = (silhouette: ProductSilhouette) => {
+    setFits((previous) => previous.some((fit) => silhouetteNameKey(fit.name) === silhouetteNameKey(silhouette.name))
+      ? previous : [...previous, { ...silhouette }]);
   };
 
   const addFit = () => {
@@ -1580,7 +1581,12 @@ export default function NewProductPage() {
 
             <div className="px-8 py-10 flex-1">
               <h2 className="text-center font-serif text-xl tracking-widest text-gray-800 mb-2">CONFIGURE SILHOUETTES</h2>
-              <p className="text-center text-sm text-gray-600 mb-10">Add or remove available fits and illustrations for this piece.</p>
+              <p className="text-center text-sm text-gray-600 mb-10">Choose existing silhouettes or create new ones for this piece.</p>
+
+              <AvailableSilhouettes
+                selected={fits}
+                onSelect={addAvailableSilhouette}
+              />
 
               {/* Add New Fit Form */}
               <div className="mb-10 bg-white p-6 border border-gray-200 rounded-md shadow-sm">
@@ -1720,10 +1726,10 @@ export default function NewProductPage() {
 
               {/* Dynamic Fits List */}
               <div>
-                <h3 className="text-[10px] font-medium tracking-widest text-gray-500 mb-4 uppercase">Available Silhouettes ({fits.length})</h3>
+                <h3 className="text-[10px] font-medium tracking-widest text-gray-500 mb-4 uppercase">Selected Silhouettes ({fits.length})</h3>
                 {fits.length === 0 ? (
                   <div className="text-center py-10 border border-gray-200 border-dashed text-gray-400 text-sm">
-                    No silhouettes added yet. Click &quot;Add Silhouette&quot; above to configure cuts.
+                    No silhouettes selected yet. Choose an available silhouette or create a new one above.
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 gap-4">
