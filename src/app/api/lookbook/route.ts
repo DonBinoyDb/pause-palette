@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { LOOKBOOK_SET_SIZE, positionLookbookItems } from "@/lib/lookbookSlots";
 
 export async function GET() {
   try {
     const items = await prisma.lookbookItem.findMany({
-      orderBy: { orderIndex: "asc" },
+      orderBy: [{ orderIndex: "asc" }, { createdAt: "asc" }, { id: "asc" }],
     });
     return NextResponse.json(items);
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to fetch lookbook items" }, { status: 500 });
   }
 }
@@ -15,38 +16,39 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const data = await request.json();
+    const isBatch = Array.isArray(data?.items);
+    const items: { title?: string; imageUrl: string; linkUrl?: string; isPublished?: boolean; slotIndex?: number }[] = isBatch ? data.items : [data];
+    if (items.length < 1 || items.length > LOOKBOOK_SET_SIZE || items.some((item, index) =>
+      !item || typeof item.imageUrl !== "string" || !item.imageUrl.trim() ||
+      !Number.isInteger(item.slotIndex ?? index) || (item.slotIndex ?? index) < 0 || (item.slotIndex ?? index) >= LOOKBOOK_SET_SIZE
+    ) || new Set(items.map((item, index) => item.slotIndex ?? index)).size !== items.length) {
+      return NextResponse.json({ error: "Provide one to five images with unique slots from 1 to 5." }, { status: 400 });
+    }
 
-    // Support batch creation for 5-image lookbook sets
-    if (Array.isArray(data.items)) {
-      const existingCount = await prisma.lookbookItem.count();
-      const created = await prisma.$transaction(
-        data.items.map((item: any, idx: number) =>
-          prisma.lookbookItem.create({
+    // Reserve positions atomically, including when two sets are saved together.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const created = await prisma.$transaction(async (tx) => {
+          const occupied = positionLookbookItems(await tx.lookbookItem.findMany({
+            select: { id: true, orderIndex: true, createdAt: true },
+          }));
+          const nextPosition = (occupied.at(-1)?.position ?? -1) + 1;
+          const setStart = isBatch ? Math.ceil(nextPosition / LOOKBOOK_SET_SIZE) * LOOKBOOK_SET_SIZE : nextPosition;
+          return Promise.all(items.map((item, index) => tx.lookbookItem.create({
             data: {
               title: item.title || null,
               imageUrl: item.imageUrl,
               linkUrl: item.linkUrl || null,
-              orderIndex: typeof item.orderIndex === "number" ? item.orderIndex : existingCount + idx,
+              orderIndex: setStart + (isBatch ? (item.slotIndex ?? index) : 0),
               isPublished: item.isPublished ?? true,
             },
-          })
-        )
-      );
-      return NextResponse.json(created);
+          })));
+        }, { isolationLevel: "Serializable" });
+        return NextResponse.json(isBatch ? created : created[0]);
+      } catch (error) {
+        if ((error as { code?: string }).code !== "P2034" || attempt === 2) throw error;
+      }
     }
-
-    // Single item creation
-    const existingCount = await prisma.lookbookItem.count();
-    const item = await prisma.lookbookItem.create({
-      data: {
-        title: data.title || null,
-        imageUrl: data.imageUrl,
-        linkUrl: data.linkUrl || null,
-        orderIndex: typeof data.orderIndex === "number" ? data.orderIndex : existingCount,
-        isPublished: data.isPublished ?? true,
-      },
-    });
-    return NextResponse.json(item);
   } catch (error) {
     console.error("Failed to create lookbook item:", error);
     return NextResponse.json({ error: "Failed to create lookbook item" }, { status: 500 });

@@ -31,7 +31,7 @@ export default async function WornStoriesPage() {
           <p className="font-garamond italic text-gray-600 text-sm md:text-[15px] mb-2 leading-relaxed">
             Your words, your moments, your Pause Palette.
           </p>
-          <p className="font-garamond text-[13px] text-gray-500 leading-relaxed max-w-xl mx-auto">
+          <p className="font-garamond text-[14px] md:text-[15px] text-gray-600 leading-[1.8] max-w-xl mx-auto">
             A collection of reflections from those who wear our pieces — the moments they carry, the memories they gather, and the ways each piece becomes part of their everyday.
           </p>
         </header>

@@ -21,6 +21,7 @@ import {
 
 interface OrderItem {
   id: string;
+  productCode?: string | null;
   productName: string;
   productImage: string | null;
   price: number;
@@ -348,6 +349,7 @@ export default function AdminOrderDetailPage() {
                       {item.productName}
                     </p>
                     <div className="text-xs text-gray-500 mt-1 space-y-0.5">
+                      {item.productCode && <p className="font-mono">Product code: {item.productCode}</p>}
                       {item.size && (
                         <p>
                           Size: <span className="font-medium text-gray-800">{item.size}</span>

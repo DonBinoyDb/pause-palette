@@ -159,13 +159,13 @@ export default function WornStoriesLayout({ reviews }: { reviews: ReviewItem[] }
 
   return (
     <div className="w-full max-w-6xl mx-auto">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-stretch">
         
         {/* ==================================================== */}
         {/* LEFT COLUMN: REVIEWS (Clean, no cartoon image container) */}
         {/* ==================================================== */}
-        <div className="flex flex-col">
-          <div className="flex items-center justify-between mb-4">
+        <div className="relative flex flex-col min-w-0">
+          <div className="flex items-center justify-between min-h-5 mb-4">
             <h2 className="font-garamond text-[14px] text-gray-500 font-medium tracking-[0.1em] uppercase">
               Reviews
             </h2>
@@ -178,13 +178,13 @@ export default function WornStoriesLayout({ reviews }: { reviews: ReviewItem[] }
 
           {totalReviews > 0 ? (
             <div 
-              className="relative w-full overflow-hidden rounded-sm border border-gray-200 bg-white"
+              className="relative w-full overflow-hidden rounded-sm border border-gray-200 bg-white flex flex-col flex-1"
               onMouseEnter={() => setIsPaused(true)}
               onMouseLeave={() => setIsPaused(false)}
             >
               {/* Slides Track for horizontal slideshow animation */}
               <div 
-                className="flex transition-transform duration-700 ease-in-out"
+                className="flex flex-1 transition-transform duration-700 ease-in-out"
                 style={{ transform: `translateX(-${currentIndex * 100}%)` }}
               >
                 {reviews.map((review) => (
@@ -200,7 +200,7 @@ export default function WornStoriesLayout({ reviews }: { reviews: ReviewItem[] }
                           <img
                             src={review.imageUrl}
                             alt={`Review by ${review.customerName}`}
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-contain"
                           />
                         ) : (
                           <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#FAF9F6]">
@@ -268,7 +268,7 @@ export default function WornStoriesLayout({ reviews }: { reviews: ReviewItem[] }
               </div>
             </div>
           ) : (
-            <div className="bg-white border border-gray-200 rounded-sm p-8 text-center">
+            <div className="bg-white border border-gray-200 rounded-sm p-8 text-center flex-1 flex items-center justify-center">
               <p className="font-garamond italic text-[14px] text-gray-500">
                 No reviews yet. Share your story using the form to be featured.
               </p>
@@ -277,7 +277,7 @@ export default function WornStoriesLayout({ reviews }: { reviews: ReviewItem[] }
 
           {/* Dot Indicators below the slideshow */}
           {totalReviews > 1 && (
-            <div className="flex items-center justify-center gap-1.5 mt-4">
+            <div className="flex items-center justify-center gap-1.5 mt-4 lg:absolute lg:top-full lg:left-0 lg:w-full">
               {reviews.map((_, idx) => (
                 <button
                   key={idx}
@@ -298,20 +298,20 @@ export default function WornStoriesLayout({ reviews }: { reviews: ReviewItem[] }
         {/* ==================================================== */}
         {/* RIGHT COLUMN: SHARE YOUR STORY FORM                  */}
         {/* ==================================================== */}
-        <div className="flex flex-col">
-          <div className="mb-4">
+        <div className="flex flex-col min-w-0">
+          <div className="min-h-5 mb-4">
             <h2 className="font-garamond text-[14px] text-gray-500 font-medium tracking-[0.1em] uppercase">
               Share Your Story
             </h2>
           </div>
 
-          <div className="bg-white border border-gray-200 rounded-sm p-6 sm:p-8">
+          <div className="bg-white border border-gray-200 rounded-sm p-6 sm:p-8 flex flex-col flex-1">
             <p className="font-garamond italic text-[13px] text-gray-500 mb-5 leading-relaxed">
               Is a piece of Pause Palette already part of your story? Tell us how you wore it or where it went with you.
             </p>
 
             {submitted ? (
-              <div className="text-center py-8 space-y-3">
+              <div className="text-center py-8 space-y-3 flex-1 flex flex-col items-center justify-center">
                 <p className="font-garamond text-[16px] text-gray-800">
                   Thank you, {name}.
                 </p>
@@ -329,7 +329,7 @@ export default function WornStoriesLayout({ reviews }: { reviews: ReviewItem[] }
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
+              <form onSubmit={handleSubmit} className="flex flex-col gap-3.5 flex-1">
                 <input
                   suppressHydrationWarning
                   type="text"
@@ -383,7 +383,7 @@ export default function WornStoriesLayout({ reviews }: { reviews: ReviewItem[] }
                   <div className="flex items-center gap-3 p-2 bg-gray-50 border border-gray-200 rounded-sm">
                     <div className="w-10 h-10 relative rounded-2xs overflow-hidden shrink-0 border border-gray-200">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={previewUrl} alt="Preview" className="w-full h-full object-cover" />
+                      <img src={previewUrl} alt="Preview" className="w-full h-full object-contain" />
                     </div>
                     <span className="font-garamond text-[12px] text-gray-600 truncate flex-1">
                       {file?.name}
@@ -404,7 +404,7 @@ export default function WornStoriesLayout({ reviews }: { reviews: ReviewItem[] }
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   required
-                  className="w-full border border-gray-300 rounded-sm px-4 py-3 font-garamond italic text-[13px] text-gray-800 placeholder:text-gray-400 bg-white focus:outline-none focus:border-gray-400 resize-none"
+                  className="w-full flex-1 min-h-28 border border-gray-300 rounded-sm px-4 py-3 font-garamond italic text-[13px] text-gray-800 placeholder:text-gray-400 bg-white focus:outline-none focus:border-gray-400 resize-none"
                 ></textarea>
 
                 <button

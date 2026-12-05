@@ -309,6 +309,10 @@ export default function OrderReceiptPage() {
                                     {item.productName}
                                   </p>
 
+                                  {item.productCode && (
+                                    <p className="text-xs text-gray-500 font-mono mt-1">Product code: {item.productCode}</p>
+                                  )}
+
                                   {/* Specs */}
                                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] sm:text-[11px] tracking-wider uppercase text-[#8B8985] mt-1">
                                     {cleanSize && (

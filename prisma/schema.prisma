@@ -107,6 +107,7 @@ model Category {
 }
 
 model Product {
+  productCode String @unique @default(dbgenerated("('PP-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 16)))"))
   id            String      @id @default(cuid())
   name          String
   slug          String      @unique
@@ -289,6 +290,7 @@ model Order {
 }
 
 model OrderItem {
+  productCode    String?
   id             String   @id @default(cuid())
   orderId        String
   order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)

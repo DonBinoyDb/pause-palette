@@ -32,6 +32,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     id: product.id,
     name: product.name,
     price: product.price,
+    productCode: product.productCode,
     description: product.description || "",
     images: product.images,
     imageFit: product.imageFit || "cover",
@@ -48,6 +49,8 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
       description?: string;
       fitGuideDescription?: string;
       fitGuideImage?: string;
+      price?: number;
+      category?: string;
     }>) || [],
     accordions: (product.accordions as {title: string, content: string}[]) || [],
     gender: product.gender,

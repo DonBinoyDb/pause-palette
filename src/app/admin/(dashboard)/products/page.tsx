@@ -1,5 +1,6 @@
 "use client";
 
+import { getProductCode } from "@/lib/productCode";
 import { useState, useEffect } from "react";
 import { Package, Plus, Search, Edit, Copy } from "lucide-react";
 import Link from "next/link";
@@ -113,7 +114,7 @@ export default function ProductsManager() {
               <input 
                 suppressHydrationWarning
                 type="text" 
-                placeholder="Search products by name..." 
+                placeholder="Search products by name..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
@@ -191,6 +192,7 @@ export default function ProductsManager() {
                       <h3 className="text-sm font-medium text-gray-900 truncate">
                         {product.name}
                       </h3>
+                      <p className="text-xs text-gray-500 font-mono mt-1">{getProductCode(product)}</p>
                       <p className="text-xs font-bold text-gray-900 mt-0.5">
                         ₹{product.price.toLocaleString()}
                       </p>
@@ -249,6 +251,7 @@ export default function ProductsManager() {
                         <td className="px-6 py-4">
                           <div className="flex flex-col">
                             <span className="text-sm font-medium text-gray-900 group-hover:text-blue-600 transition-colors">{product.name}</span>
+                            <span className="text-xs text-gray-500 mt-1 font-mono">{getProductCode(product)}</span>
                             <span className="text-xs text-gray-500 mt-1 bg-gray-100 px-2 py-0.5 rounded-full self-start font-mono">/{product.slug}</span>
                           </div>
                         </td>

@@ -28,7 +28,7 @@ export default function Navbar({ variant = "light" }: { variant?: "light" | "dar
   const rawName = session?.user?.name || session?.user?.email?.split("@")[0] || "Account";
   const firstName = rawName.trim().split(/\s+/)[0];
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mobileProfileOpen, setMobileProfileOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<"shop" | "discover" | null>(null);
   const pathname = usePathname();
 
@@ -51,7 +51,7 @@ export default function Navbar({ variant = "light" }: { variant?: "light" | "dar
   // Close mobile menu and any active dropdown when route changes
   useEffect(() => {
     setMobileMenuOpen(false);
-    setMobileProfileOpen(false);
+    setProfileOpen(false);
     setActiveDropdown(null);
   }, [pathname]);
 
@@ -61,7 +61,7 @@ export default function Navbar({ variant = "light" }: { variant?: "light" | "dar
       const target = e.target as HTMLElement | null;
       if (!target?.closest("[data-nav-dropdown]")) {
         setActiveDropdown(null);
-        setMobileProfileOpen(false);
+        setProfileOpen(false);
       }
     };
 
@@ -251,44 +251,55 @@ export default function Navbar({ variant = "light" }: { variant?: "light" | "dar
 
         {/* Right Icons */}
         <div className={`flex items-center gap-3.5 sm:gap-5 md:gap-6 mt-1 z-30 ${iconColor}`}>
-          {/* Mobile Profile Button with First Name & Glassmorphism Slide-Down Menu */}
-          <div className="relative md:hidden" data-nav-dropdown>
+          {/* Profile menu shared across desktop and mobile */}
+          <div className="relative" data-nav-dropdown>
             <button
               type="button"
               suppressHydrationWarning
               onClick={(e) => {
                 e.stopPropagation();
-                setMobileProfileOpen((prev) => !prev);
+                setProfileOpen((prev) => !prev);
               }}
-              aria-expanded={mobileProfileOpen}
+              aria-expanded={profileOpen}
+              aria-controls="profile-menu"
               aria-label="Account menu"
-              className={`flex items-center gap-1.5 py-1.5 px-2.5 rounded-full backdrop-blur-md border transition-all cursor-pointer text-[11px] tracking-wide font-medium ${
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setProfileOpen(false);
+              }}
+              className={`flex items-center gap-1.5 py-1.5 px-2.5 rounded-full backdrop-blur-md border transition-all cursor-pointer text-[11px] tracking-wide font-medium md:p-0 md:border-0 md:rounded-none md:backdrop-blur-none md:bg-transparent md:shadow-none md:hover:bg-transparent ${
                 variant === "light" && !mobileMenuOpen
                   ? "bg-white/15 border-white/30 text-white hover:bg-white/25"
                   : "bg-white/60 border-[#4A7DAF]/25 text-[#4A7DAF] hover:bg-white/80 shadow-2xs"
               }`}
             >
-              <User className="w-3.5 h-3.5 stroke-[1.6] shrink-0" />
-              <span className="max-w-[78px] truncate">
+              <User className="w-3.5 h-3.5 md:w-5 md:h-5 stroke-[1.6] md:stroke-[1.5] shrink-0" />
+              <span className="max-w-[78px] truncate md:hidden">
                 {status === "authenticated" ? firstName : "Sign In"}
               </span>
               <ChevronDown
-                className={`w-3.5 h-3.5 stroke-[1.75] shrink-0 transition-transform duration-300 ${
-                  mobileProfileOpen ? "rotate-180" : ""
+                className={`md:hidden w-3.5 h-3.5 stroke-[1.75] shrink-0 transition-transform duration-300 ${
+                  profileOpen ? "rotate-180" : ""
                 }`}
               />
             </button>
 
-            {/* Mobile Profile Glassmorphic Slide-Down Panel */}
+            {/* Profile dropdown */}
             <div
+              id="profile-menu"
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  setProfileOpen(false);
+                  event.currentTarget.parentElement?.querySelector("button")?.focus();
+                }
+              }}
               className={`absolute right-0 top-[calc(100%+10px)] w-56 rounded-xl border backdrop-blur-xl overflow-hidden z-50 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-top-right ${
                 variant === "light" && !mobileMenuOpen
                   ? "bg-black/35 border-white/25 text-white shadow-[0_12px_40px_rgba(0,0,0,0.3)]"
                   : "bg-white/65 border-white/70 ring-1 ring-black/5 text-gray-800 shadow-[0_12px_40px_rgba(31,38,135,0.12)]"
               } ${
-                mobileProfileOpen
-                  ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
-                  : "opacity-0 -translate-y-3 scale-95 pointer-events-none"
+                profileOpen
+                  ? "visible opacity-100 translate-y-0 scale-100 pointer-events-auto"
+                  : "invisible opacity-0 -translate-y-3 scale-95 pointer-events-none"
               }`}
             >
               <div className="p-2 flex flex-col text-[13px]">
@@ -307,7 +318,7 @@ export default function Navbar({ variant = "light" }: { variant?: "light" | "dar
                     {isAdmin && (
                       <Link
                         href="/admin/dashboard"
-                        onClick={() => setMobileProfileOpen(false)}
+                        onClick={() => setProfileOpen(false)}
                         className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg transition-colors ${
                           variant === "light" && !mobileMenuOpen
                             ? "hover:bg-white/15 text-white/90 hover:text-white"
@@ -320,7 +331,7 @@ export default function Navbar({ variant = "light" }: { variant?: "light" | "dar
                     )}
                     <Link
                       href="/profile"
-                      onClick={() => setMobileProfileOpen(false)}
+                      onClick={() => setProfileOpen(false)}
                       className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg transition-colors ${
                         variant === "light" && !mobileMenuOpen
                           ? "hover:bg-white/15 text-white/90 hover:text-white"
@@ -332,7 +343,7 @@ export default function Navbar({ variant = "light" }: { variant?: "light" | "dar
                     </Link>
                     <Link
                       href={isAdmin ? "/admin/orders" : "/profile?tab=orders"}
-                      onClick={() => setMobileProfileOpen(false)}
+                      onClick={() => setProfileOpen(false)}
                       className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg transition-colors ${
                         variant === "light" && !mobileMenuOpen
                           ? "hover:bg-white/15 text-white/90 hover:text-white"
@@ -344,7 +355,7 @@ export default function Navbar({ variant = "light" }: { variant?: "light" | "dar
                     </Link>
                     <Link
                       href="/cart"
-                      onClick={() => setMobileProfileOpen(false)}
+                      onClick={() => setProfileOpen(false)}
                       className={`flex items-center justify-between px-3 py-2.5 rounded-lg transition-colors ${
                         variant === "light" && !mobileMenuOpen
                           ? "hover:bg-white/15 text-white/90 hover:text-white"
@@ -363,7 +374,7 @@ export default function Navbar({ variant = "light" }: { variant?: "light" | "dar
                     </Link>
                     <Link
                       href="/saved"
-                      onClick={() => setMobileProfileOpen(false)}
+                      onClick={() => setProfileOpen(false)}
                       className={`flex items-center justify-between px-3 py-2.5 rounded-lg transition-colors ${
                         variant === "light" && !mobileMenuOpen
                           ? "hover:bg-white/15 text-white/90 hover:text-white"
@@ -386,7 +397,7 @@ export default function Navbar({ variant = "light" }: { variant?: "light" | "dar
                       <button
                         type="button"
                         onClick={() => {
-                          setMobileProfileOpen(false);
+                          setProfileOpen(false);
                           signOut({ callbackUrl: "/" });
                         }}
                         className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg transition-colors cursor-pointer text-left ${
@@ -404,7 +415,7 @@ export default function Navbar({ variant = "light" }: { variant?: "light" | "dar
                   <>
                     <Link
                       href="/login"
-                      onClick={() => setMobileProfileOpen(false)}
+                      onClick={() => setProfileOpen(false)}
                       className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg font-medium transition-colors ${
                         variant === "light" && !mobileMenuOpen
                           ? "hover:bg-white/15 text-white"
@@ -416,7 +427,7 @@ export default function Navbar({ variant = "light" }: { variant?: "light" | "dar
                     </Link>
                     <Link
                       href="/login?callbackUrl=/profile?tab=orders"
-                      onClick={() => setMobileProfileOpen(false)}
+                      onClick={() => setProfileOpen(false)}
                       className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg transition-colors ${
                         variant === "light" && !mobileMenuOpen
                           ? "hover:bg-white/15 text-white/90"
@@ -428,7 +439,7 @@ export default function Navbar({ variant = "light" }: { variant?: "light" | "dar
                     </Link>
                     <Link
                       href="/cart"
-                      onClick={() => setMobileProfileOpen(false)}
+                      onClick={() => setProfileOpen(false)}
                       className={`flex items-center justify-between px-3 py-2.5 rounded-lg transition-colors ${
                         variant === "light" && !mobileMenuOpen
                           ? "hover:bg-white/15 text-white/90"
@@ -447,7 +458,7 @@ export default function Navbar({ variant = "light" }: { variant?: "light" | "dar
                     </Link>
                     <Link
                       href="/saved"
-                      onClick={() => setMobileProfileOpen(false)}
+                      onClick={() => setProfileOpen(false)}
                       className={`flex items-center justify-between px-3 py-2.5 rounded-lg transition-colors ${
                         variant === "light" && !mobileMenuOpen
                           ? "hover:bg-white/15 text-white/90"
@@ -470,60 +481,8 @@ export default function Navbar({ variant = "light" }: { variant?: "light" | "dar
             </div>
           </div>
 
-          {/* Desktop Profile / Admin Icon */}
-          <div className="hidden md:flex items-center gap-6">
-            {isAdmin ? (
-              <Link
-                href="/admin/dashboard"
-                suppressHydrationWarning
-                className="hover:opacity-75 transition-opacity flex items-center gap-1.5"
-                aria-label="Admin Dashboard"
-                title="Admin Dashboard"
-              >
-                <LayoutDashboard className="w-5 h-5 stroke-[1.5]" />
-                <span className="hidden sm:inline-block text-[10px] tracking-[0.18em] uppercase font-semibold">
-                  Dashboard
-                </span>
-              </Link>
-            ) : (
-              <Link
-                href={status === "authenticated" ? "/profile" : "/login"}
-                suppressHydrationWarning
-                className="hover:opacity-70 transition-opacity"
-                aria-label="Profile"
-                title={status === "authenticated" ? "Profile" : "Login"}
-              >
-                <User className="w-5 h-5 stroke-[1.5]" />
-              </Link>
-            )}
-            {/* Order History Icon */}
-            <Link
-              href={
-                isAdmin
-                  ? "/admin/orders"
-                  : status === "authenticated"
-                    ? "/profile?tab=orders"
-                    : "/login?callbackUrl=/profile?tab=orders"
-              }
-              suppressHydrationWarning
-              className="hover:opacity-70 transition-opacity"
-              aria-label="Order History"
-              title="Order History"
-            >
-              <Package className="w-5 h-5 stroke-[1.5]" />
-            </Link>
-          </div>
-
           <Link href="/search" suppressHydrationWarning className="hover:opacity-70 transition-opacity" aria-label="Search">
             <Search className="w-5 h-5 stroke-[1.5]" />
-          </Link>
-          <Link href="/cart" suppressHydrationWarning className="hidden md:inline-flex hover:opacity-70 transition-opacity relative" aria-label="Cart">
-            <ShoppingCart className="w-5 h-5 stroke-[1.5]" />
-            {cartItemCount > 0 && (
-              <span className="absolute -top-1.5 -right-2 bg-[#4A7DAF] text-white text-[9px] w-4 h-4 flex items-center justify-center rounded-full font-sans font-bold shadow-xs">
-                {cartItemCount}
-              </span>
-            )}
           </Link>
           <Link href="/saved" suppressHydrationWarning className="hidden md:inline-flex hover:opacity-70 transition-opacity relative" aria-label="Saved items">
             <Bookmark className="w-5 h-5 stroke-[1.5]" />

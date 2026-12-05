@@ -1,5 +1,6 @@
 "use client";
 
+import { getProductCode } from "@/lib/productCode";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BackButton from "@/components/BackButton";
@@ -35,18 +36,17 @@ export default function CartPage() {
   }, []);
 
   const handleWhatsAppCheckout = () => {
+    if (cart.length === 0 || cart.some((item) => item.isOutOfStock)) return;
     const phoneNumber = whatsappNumber || "917907629021"; 
-    const orderId = `PP-${Math.floor(100000 + Math.random() * 900000)}`;
 
     let message = "Hello Pause Palette!\n\n";
-    message += "A new order has been placed through the website.\n\n";
+    message += "I would like to order the following pieces.\n\n";
     message += "ORDER DETAILS\n";
-    message += `Order ID: ${orderId}\n\n`;
 
     cart.forEach((item, index) => {
       const code = item.curatedDetails?.isCurated
         ? (item.curatedDetails.mode ? `PP-CUR-${item.curatedDetails.mode.toUpperCase()}` : "PP-CURATED")
-        : (item.productId ? `PP-${item.productId.slice(-6).toUpperCase()}` : "PP-PIECE");
+        : (item.productId ? getProductCode({ id: item.productId, productCode: item.productCode }) : "PP-PIECE");
 
       const technique = item.curatedDetails?.technique 
         || (item.curatedDetails?.mode === "embroidery" ? "Theme Embroidery" : item.curatedDetails?.mode === "illustration" ? "Original Print" : item.curatedDetails?.mode === "solid" ? "Pure Solid Linen" : "Handcrafted");
@@ -72,10 +72,10 @@ export default function CartPage() {
 
     message += `ORDER TOTAL: ₹${cartTotal.toLocaleString("en-IN")}\n\n`;
     message += "Payment pending.\n\n";
-    message += "Please share the payment instructions with the customer.";
+    message += "Please confirm availability, shipping charges, and payment instructions.";
 
     const encodedMessage = encodeURIComponent(message);
-    window.open(`https://wa.me/${phoneNumber}?text=${encodedMessage}`, '_blank');
+    window.open(`https://wa.me/${phoneNumber}?text=${encodedMessage}`, "_blank", "noopener,noreferrer");
   };
 
   const totalQuantity = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -91,7 +91,7 @@ export default function CartPage() {
             <BackButton fallbackHref="/shop/all" />
           </div>
           <div className="text-center">
-            <h1 className="font-garamond text-[16px] md:text-[18px] text-gray-500 font-semibold tracking-[0.2em] uppercase mb-2">
+            <h1 className="font-garamond text-[14px] text-gray-500 font-medium tracking-[0.1em] uppercase mb-2">
               Your Bag
             </h1>
             <p className="font-garamond text-[14px] md:text-[15px] italic text-gray-400">
@@ -109,9 +109,6 @@ export default function CartPage() {
             <div className="w-14 h-14 rounded-full bg-[#F4F8FB] border border-[#79A7D3]/20 flex items-center justify-center text-[#79A7D3] mb-5 shadow-2xs">
               <ShoppingBag size={22} strokeWidth={1.5} />
             </div>
-            <h2 className="font-garamond text-2xl md:text-3xl text-gray-800 font-normal mb-3">
-              Your bag is empty
-            </h2>
             <p className="font-garamond text-[14.5px] md:text-[15.5px] italic text-gray-500 leading-relaxed max-w-md mb-8">
               Discover our latest pieces and timeless essentials to begin curating your wardrobe.
             </p>
@@ -329,7 +326,7 @@ export default function CartPage() {
                   </div>
                   <div className="flex justify-between items-center">
                     <span>Shipping</span>
-                    <span className="text-xs italic text-gray-400">Calculated at checkout</span>
+                    <span className="text-xs italic text-gray-400">Confirmed via WhatsApp</span>
                   </div>
                 </div>
                 
@@ -357,13 +354,14 @@ export default function CartPage() {
                       </p>
                     </div>
                   ) : (
-                    <Link 
-                      href="/checkout"
+                    <button
+                      type="button"
+                      onClick={handleWhatsAppCheckout}
                       className="w-full group border border-[#79A7D3] bg-[#79A7D3] hover:bg-[#6894BE] text-white py-4 px-6 flex items-center justify-center gap-2 transition-all duration-200 font-garamond text-xs sm:text-[13px] tracking-[0.18em] uppercase font-medium shadow-xs"
                     >
-                      <span>Proceed to Checkout</span>
+                      <span>Checkout via WhatsApp</span>
                       <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
-                    </Link>
+                    </button>
                   )}
 
                   <Link

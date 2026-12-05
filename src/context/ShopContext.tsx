@@ -25,6 +25,7 @@ export interface CuratedDetails {
 export interface CartItem {
   id: string; // Unique ID for the cart item (product ID + size + silhouette + color)
   productId: string;
+  productCode?: string;
   name: string;
   price: number;
   image: string;
@@ -38,6 +39,7 @@ export interface CartItem {
 
 export interface SavedItem {
   productId: string;
+  productCode?: string;
   slug?: string;
   name: string;
   price: number;
@@ -198,7 +200,7 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
       if (existingItemIndex >= 0) {
         const newCart = [...prevCart];
         newQuantity = newCart[existingItemIndex].quantity + 1;
-        newCart[existingItemIndex].quantity = newQuantity;
+        newCart[existingItemIndex] = { ...newCart[existingItemIndex], ...newItem, quantity: newQuantity };
         return newCart;
       } else {
         return [...prevCart, { ...newItem, id: cartItemId, quantity: 1 }];

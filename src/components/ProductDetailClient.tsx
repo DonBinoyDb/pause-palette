@@ -1,5 +1,7 @@
 "use client";
 
+import { getSilhouettePrice } from "@/lib/silhouettePricing";
+
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useState, useEffect } from "react";
@@ -8,11 +10,13 @@ import toast from "react-hot-toast";
 import { useShop } from "@/context/ShopContext";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { DEFAULT_SILHOUETTES } from "@/lib/curatorDefaults";
 import { getImageObjectPosition } from "@/lib/imagePosition";
 
 type ProductDetails = {
   id: string;
+  productCode?: string;
   name: string;
   price: number;
   description: string;
@@ -29,6 +33,8 @@ type ProductDetails = {
     description?: string;
     fitGuideDescription?: string;
     fitGuideImage?: string;
+    category?: string;
+    price?: number;
   }[];
   accordions?: { title: string, content: string }[];
   gender: string[];
@@ -51,6 +57,7 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
     description?: string;
     fitGuideDescription?: string;
     fitGuideImage?: string;
+    category?: string;
   }[] = [
     {
       name: "Classic Point Collar",
@@ -86,7 +93,7 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
     (s) => s.name?.toLowerCase() === "original" || (s as any).isOriginal === true
   );
 
-  const availableSilhouettes = hasExplicitOriginal
+  const availableSilhouettes: (ProductDetails["fits"][number] & { isOriginal?: boolean })[] = hasExplicitOriginal
     ? rawSilhouettes
     : [
         {
@@ -107,6 +114,7 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
   const [isSilhouetteDrawerOpen, setIsSilhouetteDrawerOpen] = useState(false);
   const [selectedColorIndex, setSelectedColorIndex] = useState(0);
   const [selectedSilhouette, setSelectedSilhouette] = useState<string | null>(null);
+  const selectedPrice = getSilhouettePrice(product.price, product.fits, selectedSilhouette);
   const [selectionError, setSelectionError] = useState<{ size: boolean; silhouette: boolean }>({
     size: false,
     silhouette: false,
@@ -184,8 +192,9 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
 
     addToCart({
       productId: product.id,
+      productCode: product.productCode,
       name: product.name,
-      price: product.price,
+      price: selectedPrice,
       image: displayImages[0],
       size: selectedSize,
       silhouette: selectedSilhouette,
@@ -307,7 +316,7 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
 
               <div className="flex items-center gap-3 mb-2">
                 <p className="font-garamond font-medium text-2xl md:text-3xl text-gray-900">
-                  ₹{product.price.toLocaleString("en-IN")}
+                  ₹{selectedPrice.toLocaleString("en-IN")}
                 </p>
                 {product.isOutOfStock && (
                   <span className="px-2.5 py-0.5 text-[10px] tracking-[0.15em] uppercase bg-rose-50 text-rose-700 border border-rose-200 font-medium rounded-xs">
@@ -371,13 +380,6 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
                 <div className="flex justify-between items-baseline mb-2">
                   <div className="flex items-baseline gap-1.5">
                     <span className="text-sm text-gray-500">Size:</span>
-                    {selectedSize ? (
-                      <span className="text-sm text-gray-900 font-medium">{selectedSize}</span>
-                    ) : (
-                      <span className={`text-xs italic ${selectionError.size ? "text-red-600 font-medium" : "text-gray-400"}`}>
-                        {selectionError.size ? "Please select a size *" : "Select size *"}
-                      </span>
-                    )}
                   </div>
                   <button
                     type="button"
@@ -418,14 +420,7 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
               <div className="mb-6">
                 <div className="flex items-baseline justify-between mb-2">
                   <div className="flex items-baseline gap-1.5">
-                    <span className="text-sm text-gray-500">Silhouette:</span>
-                    {selectedSilhouette ? (
-                      <span className="text-sm text-gray-900 font-medium">{selectedSilhouette}</span>
-                    ) : (
-                      <span className={`text-xs italic ${selectionError.silhouette ? "text-red-600 font-medium" : "text-gray-400"}`}>
-                        {selectionError.silhouette ? "Please select a silhouette *" : "Select silhouette *"}
-                      </span>
-                    )}
+                    <span className="text-sm text-gray-500">Choose your silhouette</span>
                   </div>
                   <button
                     type="button"
@@ -466,6 +461,10 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
                           </div>
                         )}
                         <span className="text-center leading-tight">{fitItem.name}</span>
+                        {fitItem.category && (
+                          <span className="text-[10px] uppercase tracking-wider text-gray-500">{fitItem.category}</span>
+                        )}
+                        <span className="text-xs">₹{getSilhouettePrice(product.price, product.fits, fitItem.name).toLocaleString("en-IN")}</span>
                         {(fitItem as any).isOriginal && fitItem.name.toLowerCase() !== "original" && (
                           <span className="text-[9.5px] uppercase tracking-wider text-gray-400 font-medium -mt-1">
                             Original
@@ -546,6 +545,14 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
                     {openAccordion === item.title && (
                       <div className="pb-4 text-sm text-gray-500 leading-relaxed pr-8 whitespace-pre-wrap">
                         {item.content || `Details for ${item.title} will be provided soon.`}
+                        {item.title.toLowerCase().includes("return") && (
+                          <Link
+                            href="/returns-and-exchanges"
+                            className="mt-3 inline-flex min-h-11 items-center font-garamond text-[#4A7DAF] underline underline-offset-4 hover:text-[#6895C2] transition-colors"
+                          >
+                            View full Returns &amp; Exchanges policy <span className="ml-1" aria-hidden="true">→</span>
+                          </Link>
+                        )}
                       </div>
                     )}
                   </div>
@@ -817,7 +824,7 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
                     )}
                   </div>
                   <p className="text-sm font-serif text-[#4A7DAF] font-semibold mt-1.5">
-                    ₹{product.price.toLocaleString("en-IN")}
+                    ₹{selectedPrice.toLocaleString("en-IN")}
                   </p>
                 </div>
               </div>

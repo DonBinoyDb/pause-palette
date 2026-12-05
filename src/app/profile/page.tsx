@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useShop } from "@/context/ShopContext";
-import { Plus, Edit2, Trash2, Check, MapPin, X, Package, ShoppingBag, MessageCircle, ExternalLink } from "lucide-react";
+import { Plus, Edit2, Trash2, Check, MapPin, X, ShoppingBag, MessageCircle, ExternalLink } from "lucide-react";
 import toast from "react-hot-toast";
 import { INDIAN_STATES, STANDARD_ADDRESS_LABELS } from "@/lib/constants";
 import { ORDER_STATUS_CONFIG, OrderStatusType, normalizeIndianPhone } from "@/lib/orderHelpers";
@@ -326,7 +326,7 @@ export default function ProfilePage() {
   if (status === "loading" || !session) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-white">
-        <p className="font-serif text-gray-400 tracking-widest text-sm uppercase">Loading...</p>
+        <p className="font-garamond text-gray-400 tracking-widest text-sm uppercase">Loading...</p>
       </main>
     );
   }
@@ -335,18 +335,18 @@ export default function ProfilePage() {
     <main className="flex min-h-screen flex-col bg-white">
       <Navbar variant="dark" />
 
-      <div className="pt-40 pb-32 px-6 sm:px-10 md:px-20 container mx-auto w-full max-w-[1400px] flex-1">
+      <div className="pt-40 pb-32 px-6 sm:px-10 md:px-20 container mx-auto w-full max-w-[1400px] flex-1 font-garamond text-[14px] md:text-[15px] leading-[1.8]">
 
         {/* Header */}
         <div className="mb-6">
           <BackButton fallbackHref="/" />
         </div>
 
-        <div className="mb-16 md:mb-20 text-center">
-          <h1 className="font-garamond text-3xl md:text-4xl text-gray-900 tracking-wide mb-3">
+        <div className="mb-8 md:mb-10 text-left">
+          <h1 className="font-garamond text-[14px] text-gray-500 font-medium tracking-[0.1em] uppercase mb-3">
             My Account
           </h1>
-          <p className="text-gray-500 italic text-sm font-garamond">
+          <p className="text-gray-500 italic text-[14px] md:text-[15px] font-garamond break-words">
             Welcome back, {session.user?.email}
           </p>
         </div>
@@ -420,10 +420,10 @@ export default function ProfilePage() {
               <div className="animate-in fade-in duration-500">
                 <div className="flex items-center justify-between mb-8 border-b border-gray-100 pb-4">
                   <div>
-                    <h2 className="text-xs tracking-[0.2em] text-gray-900 uppercase font-medium">
+                    <h2 className="font-garamond text-[14px] text-gray-500 font-medium tracking-[0.1em] uppercase">
                       Order History ({userOrders.length})
                     </h2>
-                    <p className="text-xs text-gray-500 font-garamond italic mt-1">
+                    <p className="text-[14px] md:text-[15px] text-gray-500 font-garamond italic mt-1">
                       View your ordered pieces, purchase dates, and tailoring status.
                     </p>
                   </div>
@@ -438,12 +438,11 @@ export default function ProfilePage() {
                 {loadingOrders ? (
                   <div className="py-24 text-center">
                     <div className="w-8 h-8 border-2 border-[#79A7D3] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-                    <p className="font-serif text-xs text-gray-400">Loading your orders...</p>
+                    <p className="font-garamond text-xs text-gray-400">Loading your orders...</p>
                   </div>
                 ) : userOrders.length === 0 ? (
                   <div className="py-24 text-center bg-white border border-gray-100 p-8 rounded-xs">
-                    <Package size={28} className="text-gray-300 mx-auto mb-3" />
-                    <p className="text-gray-500 font-serif italic text-base mb-4">You haven't placed any orders yet.</p>
+                    <p className="text-gray-500 font-garamond italic text-base mb-4">You haven't placed any orders yet.</p>
                     <Link
                       href="/shop/all"
                       className="inline-block border-b border-gray-900 text-gray-900 text-xs tracking-[0.15em] uppercase pb-1 hover:text-gray-500 hover:border-gray-500 transition-colors"
@@ -481,10 +480,10 @@ export default function ProfilePage() {
                           <div className="p-4 sm:p-5 bg-[#FAF8F5] border-b border-[#E8E6E1] flex flex-wrap gap-4 items-center justify-between">
                             <div className="flex flex-wrap items-center gap-4 sm:gap-8">
                               <div>
-                                <span className="font-sans text-[10px] sm:text-[10.5px] uppercase tracking-[0.2em] text-[#8B8985] block mb-1 font-semibold">
+                                <span className="font-garamond text-[10px] sm:text-[10.5px] uppercase tracking-[0.2em] text-[#8B8985] block mb-1 font-semibold">
                                   Order Number
                                 </span>
-                                <span className="font-sans font-medium text-[14px] sm:text-[15px] text-[#2C2B29] tracking-wider">
+                                <span className="font-garamond font-medium text-[14px] sm:text-[15px] text-[#2C2B29] tracking-wider">
                                   {order.orderNumber}
                                 </span>
                               </div>
@@ -492,10 +491,10 @@ export default function ProfilePage() {
                               <div className="hidden sm:block w-px h-8 bg-[#E8E6E1]" />
 
                               <div>
-                                <span className="font-sans text-[10px] sm:text-[10.5px] uppercase tracking-[0.2em] text-[#8B8985] block mb-1 font-semibold">
+                                <span className="font-garamond text-[10px] sm:text-[10.5px] uppercase tracking-[0.2em] text-[#8B8985] block mb-1 font-semibold">
                                   Date & Time
                                 </span>
-                                <span className="font-sans text-[13px] sm:text-[14px] text-[#2C2B29]">
+                                <span className="font-garamond text-[13px] sm:text-[14px] text-[#2C2B29]">
                                   {formattedDate} <span className="text-[#8B8985] text-xs">at {formattedTime}</span>
                                 </span>
                               </div>
@@ -503,7 +502,7 @@ export default function ProfilePage() {
                               <div className="hidden sm:block w-px h-8 bg-[#E8E6E1]" />
 
                               <div>
-                                <span className="font-sans text-[10px] sm:text-[10.5px] uppercase tracking-[0.2em] text-[#8B8985] block mb-1 font-semibold">
+                                <span className="font-garamond text-[10px] sm:text-[10.5px] uppercase tracking-[0.2em] text-[#8B8985] block mb-1 font-semibold">
                                   Total Price
                                 </span>
                                 <span className="font-garamond font-medium text-[16px] sm:text-[18px] text-[#2C2B29]">
@@ -514,11 +513,11 @@ export default function ProfilePage() {
                               <div className="hidden sm:block w-px h-8 bg-[#E8E6E1]" />
 
                               <div>
-                                <span className="font-sans text-[10px] sm:text-[10.5px] uppercase tracking-[0.2em] text-[#8B8985] block mb-1 font-semibold">
+                                <span className="font-garamond text-[10px] sm:text-[10.5px] uppercase tracking-[0.2em] text-[#8B8985] block mb-1 font-semibold">
                                   Status
                                 </span>
                                 <span
-                                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-xs text-[10.5px] sm:text-[11px] font-sans uppercase tracking-[0.14em] font-semibold border ${statusConfig.badgeClass}`}
+                                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-xs text-[10.5px] sm:text-[11px] font-garamond uppercase tracking-[0.14em] font-semibold border ${statusConfig.badgeClass}`}
                                 >
                                   <span className={`w-1.5 h-1.5 rounded-full ${statusConfig.dotClass}`} />
                                   <span>{statusConfig.label}</span>
@@ -560,7 +559,7 @@ export default function ProfilePage() {
                                   </div>
 
                                   <div className="flex-1 min-w-0">
-                                    <h3 className="font-serif text-[15px] sm:text-[17px] text-[#2C2B29] font-normal leading-snug truncate">
+                                    <h3 className="font-garamond text-[15px] sm:text-[17px] text-[#2C2B29] font-normal leading-snug truncate">
                                       {item.productName}
                                     </h3>
 
@@ -614,10 +613,10 @@ export default function ProfilePage() {
               <div className="animate-in fade-in duration-500">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-8 border-b border-gray-100 gap-4">
                   <div>
-                    <h2 className="text-xs tracking-[0.2em] text-gray-900 uppercase font-medium">
+                    <h2 className="font-garamond text-[14px] text-gray-500 font-medium tracking-[0.1em] uppercase">
                       Saved Addresses ({addresses.length})
                     </h2>
-                    <p className="text-xs text-gray-500 font-garamond italic mt-1">
+                    <p className="text-[14px] md:text-[15px] text-gray-500 font-garamond italic mt-1">
                       Manage your delivery destinations for quick and easy checkout.
                     </p>
                   </div>
@@ -682,7 +681,7 @@ export default function ProfilePage() {
                             +91 {addr.phone}
                           </p>
 
-                          <div className="text-xs text-gray-600 leading-relaxed space-y-0.5 border-t border-gray-100 pt-3">
+                          <div className="text-[14px] md:text-[15px] text-gray-600 leading-[1.8] space-y-0.5 border-t border-gray-100 pt-3">
                             <p>{addr.addressLine1}</p>
                             {addr.addressLine2 && <p>{addr.addressLine2}</p>}
                             <p>{addr.city}, {addr.state} - <span className="font-mono">{addr.pincode}</span></p>
@@ -733,7 +732,7 @@ export default function ProfilePage() {
             {/* Account Details Tab */}
             {activeTab === "account" && (
               <div className="animate-in fade-in duration-500">
-                <h2 className="text-xs tracking-[0.2em] text-gray-400 uppercase mb-12 border-b border-gray-100 pb-4">
+                <h2 className="font-garamond text-[14px] text-gray-500 font-medium tracking-[0.1em] uppercase mb-12 border-b border-gray-100 pb-4">
                   Account Details
                 </h2>
 
@@ -800,7 +799,7 @@ export default function ProfilePage() {
       {/* Add / Edit Address Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-white max-w-xl w-full border border-gray-200 shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+          <div className="bg-white max-w-xl w-full border border-gray-200 shadow-xl overflow-hidden flex flex-col max-h-[90vh] font-garamond">
 
             {/* Modal Header */}
             <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between">

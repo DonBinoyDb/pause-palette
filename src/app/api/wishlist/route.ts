@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getSilhouettePrice } from "@/lib/silhouettePricing";
 import { getServerSession } from "next-auth/next";
 
 // Fetch the user's wishlist
@@ -20,16 +21,17 @@ export async function GET(request: Request) {
       where: { userId: user.id },
       include: {
         product: {
-          select: { name: true, price: true, images: true, isOutOfStock: true, slug: true }
+          select: { name: true, productCode: true, price: true, fits: true, images: true, isOutOfStock: true, slug: true }
         }
       }
     });
 
     const formattedWishlist = wishlistItems.map(item => ({
       productId: item.productId,
+      productCode: item.product.productCode,
       slug: item.product.slug,
       name: item.product.name,
-      price: item.product.price,
+      price: getSilhouettePrice(item.product.price, item.product.fits, "Original"),
       image: item.product.images[0] || "",
       isOutOfStock: item.product.isOutOfStock,
     }));

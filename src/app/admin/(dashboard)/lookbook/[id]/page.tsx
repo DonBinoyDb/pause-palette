@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, use } from "react";
-import { ArrowLeft, Upload, Trash2, Save, X } from "lucide-react";
+import { ArrowLeft, Upload } from "lucide-react";
 import toast from "react-hot-toast";
 import Link from "next/link";
 import Image from "next/image";
@@ -22,38 +22,44 @@ export default function EditLookbookItem({ params }: { params: Promise<{ id: str
   const [title, setTitle] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
   const [imageUrl, setImageUrl] = useState("");
-  const [orderIndex, setOrderIndex] = useState(0);
   const [isPublished, setIsPublished] = useState(true);
+  const [loadedItemId, setLoadedItemId] = useState<string | null>(null);
+  const [slot, setSlot] = useState<{ setNumber: number; slotNumber: number } | null>(null);
   
-  const [products, setProducts] = useState<any[]>([]);
+  const [products, setProducts] = useState<{ id: string; slug: string; name: string }[]>([]);
 
   useEffect(() => {
+    const controller = new AbortController();
     fetch("/api/products")
       .then(res => res.json())
       .then(data => setProducts(Array.isArray(data) ? data : []))
       .catch(console.error);
 
-    fetch(`/api/lookbook/${id}`)
+    fetch(`/api/lookbook/${id}`, { cache: "no-store", signal: controller.signal })
       .then(res => {
         if (!res.ok) {
           toast.error("Item not found");
+          router.push("/admin/lookbook");
           return;
         }
         return res.json();
       })
       .then(data => {
-        if (!data) return;
+        if (controller.signal.aborted || !data) return;
         setTitle(data.title || "");
         setLinkUrl(data.linkUrl || "");
         setImageUrl(data.imageUrl || "");
-        setOrderIndex(data.orderIndex || 0);
         setIsPublished(data.isPublished ?? true);
+        setSlot({ setNumber: data.setNumber, slotNumber: data.slotNumber });
+        setLoadedItemId(id);
       })
       .catch(err => {
+        if (controller.signal.aborted) return;
         console.error(err);
         router.push("/admin/lookbook");
       })
-      .finally(() => setFetching(false));
+      .finally(() => { if (!controller.signal.aborted) setFetching(false); });
+    return () => controller.abort();
   }, [id, router]);
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -95,6 +101,7 @@ export default function EditLookbookItem({ params }: { params: Promise<{ id: str
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading || uploading || loadedItemId !== id) return;
     if (!imageUrl) {
       toast.error("Please upload an image first");
       return;
@@ -109,7 +116,6 @@ export default function EditLookbookItem({ params }: { params: Promise<{ id: str
           title,
           linkUrl,
           imageUrl,
-          orderIndex,
           isPublished
         }),
       });
@@ -129,7 +135,7 @@ export default function EditLookbookItem({ params }: { params: Promise<{ id: str
     }
   };
 
-  if (fetching) {
+  if (fetching || loadedItemId !== id) {
     return <div className="p-8 text-center text-gray-500">Loading item...</div>;
   }
 
@@ -141,7 +147,10 @@ export default function EditLookbookItem({ params }: { params: Promise<{ id: str
           <Link href="/admin/lookbook" className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-gray-500 hover:text-gray-900 shadow-sm transition-colors border border-gray-100">
             <ArrowLeft size={18} />
           </Link>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">Edit Lookbook Image</h1>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-gray-900">Edit Lookbook Image</h1>
+            {slot && <p className="text-sm text-gray-500 mt-1">Set {slot.setNumber} · Slot {slot.slotNumber}{slot.slotNumber === 4 ? " (Wide)" : ""}</p>}
+          </div>
         </div>
         <div className="flex gap-4">
           <button 
@@ -159,7 +168,7 @@ export default function EditLookbookItem({ params }: { params: Promise<{ id: str
         <div className="w-full md:w-1/2">
           <h2 className="text-sm font-bold mb-4 text-gray-900">Photo</h2>
           {imageUrl ? (
-            <div className="aspect-[3/4] relative rounded-2xl overflow-hidden border border-gray-200 bg-[#F8F9FD]">
+            <div className={`${slot?.slotNumber === 4 ? "aspect-[16/9]" : "aspect-[3/4]"} relative rounded-2xl overflow-hidden border border-gray-200 bg-[#F8F9FD]`}>
               <Image src={imageUrl} alt="Uploaded" fill className="object-cover mix-blend-multiply" />
               <button 
                 type="button"

@@ -1,3 +1,4 @@
+import { getSilhouettePrice } from "@/lib/silhouettePricing";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireUser } from "@/lib/authHelpers";
@@ -91,8 +92,10 @@ export async function POST(req: NextRequest) {
       },
       select: {
         id: true,
+        productCode: true,
         name: true,
         price: true,
+        fits: true,
         images: true,
         isPublished: true,
         isOutOfStock: true,
@@ -101,8 +104,10 @@ export async function POST(req: NextRequest) {
 
     type CatalogProductType = {
       id: string;
+      productCode: string;
       name: string;
       price: number;
+      fits: unknown;
       images: string[];
       isPublished: boolean;
       isOutOfStock: boolean;
@@ -117,6 +122,7 @@ export async function POST(req: NextRequest) {
     const validatedItemsToCreate: Array<{
       productId: string | null;
       productName: string;
+      productCode: string | null;
       productImage: string | null;
       price: number;
       quantity: number;
@@ -129,6 +135,7 @@ export async function POST(req: NextRequest) {
     for (const item of items) {
       let finalPrice = 0;
       let finalName = item.name;
+      let finalCode: string | null = null;
       let finalImage = item.image || null;
       let dbProductId: string | null = null;
 
@@ -148,8 +155,9 @@ export async function POST(req: NextRequest) {
             { status: 400 }
           );
         }
-        finalPrice = Math.round(dbProduct.price);
+        finalPrice = getSilhouettePrice(dbProduct.price, dbProduct.fits, item.silhouette);
         finalName = dbProduct.name;
+        finalCode = dbProduct.productCode;
         finalImage = dbProduct.images?.[0] || finalImage;
         dbProductId = dbProduct.id;
       } else {
@@ -163,6 +171,7 @@ export async function POST(req: NextRequest) {
       validatedItemsToCreate.push({
         productId: dbProductId,
         productName: finalName,
+        productCode: finalCode,
         productImage: finalImage,
         price: finalPrice,
         quantity: item.quantity,

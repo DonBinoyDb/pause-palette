@@ -1,30 +1,43 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { groupLookbookSlots } from "@/lib/lookbookSlots";
+
+type LookbookItem = { id: string; orderIndex: number; createdAt: string; title: string | null; imageUrl: string; linkUrl: string | null };
+
+async function loadLookbookItems(): Promise<LookbookItem[]> {
+  const response = await fetch("/api/lookbook", { cache: "no-store" });
+  if (!response.ok) throw new Error("Failed to fetch lookbook items");
+  const data = await response.json();
+  return Array.isArray(data) ? data : [];
+}
 import { Plus, Trash2, Edit, ExternalLink, Image as ImageIcon } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import toast from "react-hot-toast";
 
 export default function LookbookManager() {
-  const [items, setItems] = useState<any[]>([]);
+  const [items, setItems] = useState<LookbookItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchItems();
-  }, []);
-
-  const fetchItems = async () => {
+  const fetchItems = useCallback(async () => {
     try {
-      const res = await fetch("/api/lookbook");
-      const data = await res.json();
-      setItems(Array.isArray(data) ? data : []);
+      setItems(await loadLookbookItems());
     } catch (error) {
       console.error("Failed to fetch lookbook items", error);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    loadLookbookItems()
+      .then((data) => { if (active) setItems(data); })
+      .catch((error) => console.error("Failed to fetch lookbook items", error))
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   const handleDeleteItem = async (id: string) => {
     if (!window.confirm("Are you sure you want to delete this lookbook image?")) return;
@@ -42,7 +55,7 @@ export default function LookbookManager() {
     }
   };
 
-  const handleDeleteSet = async (setIndex: number, setItemsList: any[]) => {
+  const handleDeleteSet = async (setIndex: number, setItemsList: LookbookItem[]) => {
     const ids = setItemsList.map((item) => item.id).join(",");
     if (!window.confirm(`Are you sure you want to delete all 5 images in Set ${setIndex + 1}?`)) return;
 
@@ -60,11 +73,7 @@ export default function LookbookManager() {
     }
   };
 
-  // Group items into sets of 5
-  const sets: any[][] = [];
-  for (let i = 0; i < items.length; i += 5) {
-    sets.push(items.slice(i, i + 5));
-  }
+  const sets = groupLookbookSlots(items);
 
   return (
     <div className="w-full pb-16">
@@ -112,7 +121,7 @@ export default function LookbookManager() {
         </div>
       ) : (
         <div className="space-y-10">
-          {sets.map((setItemsList, setIdx) => (
+          {sets.map(({ slots: setItemsList, setIndex: setIdx }) => (
             <div
               key={setIdx}
               className="bg-white rounded-3xl p-6 sm:p-8 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.08)] border border-gray-100"
@@ -124,15 +133,15 @@ export default function LookbookManager() {
                     Set {setIdx + 1}
                   </span>
                   <span className="text-xs text-gray-500 font-medium">
-                    {setItemsList.length} of 5 slots filled
+                    {setItemsList.filter(Boolean).length} of 5 slots filled
                   </span>
-                  {setItemsList.length === 5 ? (
+                  {setItemsList.every(Boolean) ? (
                     <span className="text-[11px] font-semibold text-green-700 bg-green-50 px-2.5 py-0.5 rounded-full border border-green-200">
                       Complete Set ✓
                     </span>
                   ) : (
                     <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
-                      Incomplete ({5 - setItemsList.length} missing)
+                      Incomplete ({5 - setItemsList.filter(Boolean).length} missing)
                     </span>
                   )}
                 </div>
@@ -140,7 +149,7 @@ export default function LookbookManager() {
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => handleDeleteSet(setIdx, setItemsList)}
+                    onClick={() => handleDeleteSet(setIdx, setItemsList.filter((item): item is NonNullable<typeof item> => item !== null))}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 transition-colors border border-red-200 cursor-pointer"
                   >
                     <Trash2 size={14} />
@@ -153,6 +162,11 @@ export default function LookbookManager() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
                 {setItemsList.map((item, itemIdx) => {
                   const isWide = itemIdx === 3;
+                  if (!item) return (
+                    <div key={`empty-${itemIdx}`} className={`rounded-2xl border border-dashed border-gray-200 bg-gray-50 flex items-center justify-center text-xs text-gray-400 ${isWide ? "md:col-span-2 aspect-[16/10] md:aspect-[16/9]" : "aspect-[3/4]"}`}>
+                      Slot {itemIdx + 1} is empty
+                    </div>
+                  );
                   return (
                     <div
                       key={item.id}

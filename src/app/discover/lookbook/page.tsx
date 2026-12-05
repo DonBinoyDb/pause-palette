@@ -1,14 +1,20 @@
+import { positionLookbookItems } from "@/lib/lookbookSlots";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { prisma } from "@/lib/prisma";
 import LookbookGridClient from "./LookbookGridClient";
 import BackButton from "@/components/BackButton";
 
+export const dynamic = "force-dynamic";
+
 export default async function LookbookPage() {
-  const lookbookItems = await prisma.lookbookItem.findMany({
-    where: { isPublished: true },
-    orderBy: { orderIndex: "asc" },
+  const allItems = await prisma.lookbookItem.findMany({
+    orderBy: [{ orderIndex: "asc" }, { createdAt: "asc" }, { id: "asc" }],
   });
+  // Resolve positions before hiding unpublished images so other photos stay in place.
+  const lookbookItems = positionLookbookItems(allItems)
+    .filter((item) => item.isPublished)
+    .map(({ position, ...item }) => ({ ...item, orderIndex: position }));
 
   return (
     <main className="flex min-h-screen flex-col bg-white">

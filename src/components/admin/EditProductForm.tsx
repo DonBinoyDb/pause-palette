@@ -2,6 +2,11 @@
 
 import AvailableSilhouettes from "@/components/admin/AvailableSilhouettes";
 import { ProductSilhouette, silhouetteNameKey } from "@/lib/silhouetteLibrary";
+import ProductCodeInput from "@/components/admin/ProductCodeInput";
+import { getProductCode } from "@/lib/productCode";
+import { hasInvalidSilhouettePrice } from "@/lib/silhouettePricing";
+import SilhouetteCategoryInput from "@/components/admin/SilhouetteCategoryInput";
+import SilhouettePriceInput from "@/components/admin/SilhouettePriceInput";
 
 import { useState, useRef } from "react";
 import { ArrowLeft, Upload, X, Trash2, Check, Eye, EyeOff, Info, Plus, Save, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Copy, RotateCw, Move } from "lucide-react";
@@ -36,6 +41,7 @@ export default function EditProductForm({
   const fitGuideInputRef = useRef<HTMLInputElement>(null);
 
   // Form Data
+  const [productCode, setProductCode] = useState(getProductCode(product));
   const [name, setName] = useState(product.name || "");
   const [slug, setSlug] = useState(product.slug || "");
   const [description, setDescription] = useState(product.description || "");
@@ -109,6 +115,8 @@ export default function EditProductForm({
   const [isSilhouetteModalOpen, setIsSilhouetteModalOpen] = useState(false);
   const [isAddFromProductModalOpen, setIsAddFromProductModalOpen] = useState(false);
   const [newFitName, setNewFitName] = useState("");
+  const [newFitPrice, setNewFitPrice] = useState("");
+  const [newFitCategory, setNewFitCategory] = useState("");
   const [newFitIconUrl, setNewFitIconUrl] = useState("");
   const [newFitImageUrl, setNewFitImageUrl] = useState("");
   const [newFitGuideImageUrl, setNewFitGuideImageUrl] = useState("");
@@ -285,7 +293,7 @@ export default function EditProductForm({
     }
   };
 
-  const handleUploadFitCardImage = async (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleUploadFitCardImage = async (index: number, e: React.ChangeEvent<HTMLInputElement>, field: "image" | "iconUrl" = "image") => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -302,8 +310,10 @@ export default function EditProductForm({
       const res = await fetch("/api/upload", { method: "POST", body: formData });
       const data = await res.json();
       if (data.success && data.url) {
-        setFits(prev => prev.map((item, i) => i === index ? { ...item, image: data.url } : item));
-        toast.success("Silhouette image updated!");
+        setFits(prev => prev.map((item, i) => i === index ? { ...item, [field]: data.url } : item));
+        toast.success(field === "iconUrl" ? "Silhouette badge updated!" : "Silhouette image updated!");
+      } else {
+        toast.error(data.message || "Failed to upload image");
       }
     } catch (error) {
       console.error("Silhouette card image upload failed", error);
@@ -353,10 +363,16 @@ export default function EditProductForm({
       toast.error("Please provide a name for the new silhouette.");
       return;
     }
+    if (newFitPrice !== "" && (!Number.isFinite(Number(newFitPrice)) || Number(newFitPrice) < 0)) {
+      toast.error("Please enter a valid silhouette price.");
+      return;
+    }
     setFits([
       ...fits,
       {
         name: newFitName.trim(),
+        ...(newFitCategory ? { category: newFitCategory } : {}),
+        ...(newFitPrice !== "" ? { price: Number(newFitPrice) } : {}),
         iconUrl: newFitIconUrl || "",
         image: newFitImageUrl || "",
         fitGuideImage: newFitGuideImageUrl || "",
@@ -365,6 +381,8 @@ export default function EditProductForm({
       },
     ]);
     setNewFitName("");
+    setNewFitPrice("");
+    setNewFitCategory("");
     setNewFitIconUrl("");
     setNewFitImageUrl("");
     setNewFitGuideImageUrl("");
@@ -624,6 +642,11 @@ export default function EditProductForm({
       return;
     }
 
+    if (hasInvalidSilhouettePrice(fits)) {
+      toast.error("Please enter valid silhouette prices.");
+      return;
+    }
+
     setLoading(true);
     const publishStatus = publishOverride !== undefined ? publishOverride : isPublished;
     setIsPublished(publishStatus);
@@ -666,6 +689,7 @@ export default function EditProductForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name,
+          productCode,
           slug,
           description,
           price,
@@ -692,6 +716,8 @@ export default function EditProductForm({
       });
 
       if (res.ok) {
+        const savedProduct = await res.json();
+        setProductCode(getProductCode(savedProduct));
         toast.success(publishStatus ? "Product published successfully!" : "Product saved as draft!");
         router.refresh();
       } else {
@@ -1255,6 +1281,8 @@ export default function EditProductForm({
                 required
               />
 
+              <ProductCodeInput value={productCode} onChange={setProductCode} />
+
               <div className="flex items-center gap-3 mb-6 bg-gray-50 p-2 rounded-md border border-gray-100">
                 <select
                   value={collectionId}
@@ -1766,6 +1794,8 @@ export default function EditProductForm({
                       placeholder="Silhouette Name (e.g. Cuban Collar, Classic Point Collar)"
                       className="w-full border-b border-gray-300 bg-transparent py-2 text-sm text-gray-800 focus:outline-none focus:border-gray-800 transition-colors placeholder:text-gray-400 font-serif"
                     />
+                    <SilhouettePriceInput value={newFitPrice} onChange={setNewFitPrice} />
+                    <SilhouetteCategoryInput value={newFitCategory} onChange={setNewFitCategory} />
                     <div>
                       <span className="text-[10px] text-gray-500 uppercase tracking-wider block mb-1 font-medium">
                         Description Paragraph (Craftsmanship, styling, and cut drape):
@@ -1816,13 +1846,33 @@ export default function EditProductForm({
                             <div className="flex flex-col items-center">
                               <div className="w-16 h-16 bg-gray-50 border border-gray-200 flex items-center justify-center rounded-sm p-1.5 relative">
                                 {fitItem.iconUrl ? (
-                                  // eslint-disable-next-line @next/next/no-img-element
-                                  <img src={fitItem.iconUrl} alt={fitItem.name} className="w-full h-full object-contain" />
+                                  <>
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img src={fitItem.iconUrl} alt={fitItem.name} className="w-full h-full object-contain" />
+                                    <button
+                                      type="button"
+                                      onClick={() => setFits(prev => prev.map((item, i) => i === idx ? { ...item, iconUrl: "" } : item))}
+                                      className="absolute top-0.5 right-0.5 bg-black/60 text-white p-0.5 rounded-full hover:bg-black cursor-pointer"
+                                      title="Remove badge icon"
+                                      aria-label={`Remove badge for ${fitItem.name}`}
+                                    >
+                                      <X size={10} />
+                                    </button>
+                                  </>
                                 ) : (
                                   <span className="text-[9px] text-gray-400 uppercase text-center">No Icon</span>
                                 )}
                               </div>
-                              <span className="text-[9px] text-gray-400 mt-1">Badge</span>
+                              <label className="text-[9px] text-[#79A7D3] hover:underline cursor-pointer mt-1 font-medium">
+                                {fitItem.iconUrl ? "Change Badge" : "+ Badge Icon"}
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  aria-label={`Upload badge for ${fitItem.name}`}
+                                  onChange={(e) => handleUploadFitCardImage(idx, e, "iconUrl")}
+                                  className="sr-only"
+                                />
+                              </label>
                             </div>
 
                             {/* 1st Image: Cut Photo */}
@@ -1925,6 +1975,20 @@ export default function EditProductForm({
                                 placeholder="Silhouette name"
                               />
                             </div>
+
+                            <SilhouettePriceInput
+                              value={fitItem.price ?? ""}
+                              onChange={(value) => setFits(prev => prev.map((item, i) =>
+                                i === idx ? { ...item, price: value === "" ? undefined : Number(value) } : item
+                              ))}
+                            />
+
+                            <SilhouetteCategoryInput
+                              value={fitItem.category ?? ""}
+                              onChange={(value) => setFits(prev => prev.map((item, i) =>
+                                i === idx ? { ...item, category: value || undefined } : item
+                              ))}
+                            />
 
                             {/* Description Paragraph Textarea */}
                             <div>

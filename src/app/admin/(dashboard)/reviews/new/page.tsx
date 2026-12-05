@@ -174,7 +174,7 @@ export default function NewReviewItem() {
           <h2 className="text-[12px] text-gray-500 font-semibold tracking-wide mb-1.5">Customer Photo (Optional)</h2>
           {imageUrl ? (
             <div className="aspect-square relative rounded-2xl overflow-hidden border border-gray-200 bg-[#F8F9FD]">
-              <Image src={imageUrl} alt="Uploaded" fill className="object-cover mix-blend-multiply" />
+              <Image src={imageUrl} alt="Uploaded customer photo" fill className="object-contain" />
               <button 
                 type="button"
                 onClick={() => setImageUrl("")}

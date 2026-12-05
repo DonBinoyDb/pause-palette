@@ -77,7 +77,7 @@ export default function ReviewsManager() {
                 
                 {item.imageUrl && (
                   <div className="w-16 h-16 rounded-full overflow-hidden mb-4 border border-gray-200">
-                    <Image src={item.imageUrl} alt={item.customerName} width={64} height={64} className="object-cover w-full h-full mix-blend-multiply" />
+                    <Image src={item.imageUrl} alt={item.customerName} width={64} height={64} className="object-contain w-full h-full" />
                   </div>
                 )}
                 

@@ -1,3 +1,5 @@
+import { normalizeProductCode } from "@/lib/productCode";
+import { hasInvalidSilhouettePrice } from "@/lib/silhouettePricing";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -26,6 +28,12 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
+    let productCode: string | null;
+    try { productCode = normalizeProductCode(body.productCode); }
+    catch (error) { return NextResponse.json({ error: (error as Error).message }, { status: 400 }); }
+    if (hasInvalidSilhouettePrice(body.fits)) {
+      return NextResponse.json({ error: "Silhouette prices must be valid non-negative numbers." }, { status: 400 });
+    }
     const { name, slug, description, price, images, imageFit, imagePositions, hasSilhouette, fits, accordions, colors, categoryIds, sizes, collectionId, isPublished, isNew, isOutOfStock, fitGuideDescription, fitGuideImage, dispatchInfo } = body;
 
     if (!name || !slug || !price) {
@@ -48,6 +56,7 @@ export async function POST(request: Request) {
     const product = await prisma.product.create({
       data: {
         name,
+        ...(productCode ? { productCode } : {}),
         slug,
         description,
         price: parseFloat(price),
@@ -93,6 +102,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json(product);
   } catch (error) {
+    if ((error as { code?: string }).code === "P2002") {
+      return NextResponse.json({ error: "That product code or URL slug is already in use." }, { status: 409 });
+    }
     console.error("[PRODUCTS_POST]", error);
     return NextResponse.json({ error: "Internal error" }, { status: 500 });
   }

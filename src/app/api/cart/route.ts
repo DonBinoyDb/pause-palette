@@ -1,3 +1,4 @@
+import { getSilhouettePrice } from "@/lib/silhouettePricing";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth/next";
@@ -20,7 +21,7 @@ export async function GET(request: Request) {
       where: { userId: user.id },
       include: {
         product: {
-          select: { name: true, price: true, images: true, colors: true, isOutOfStock: true }
+          select: { name: true, productCode: true, price: true, fits: true, images: true, colors: true, isOutOfStock: true }
         }
       }
     });
@@ -51,8 +52,9 @@ export async function GET(request: Request) {
       return {
         id: `${item.productId}-${item.size}-${silhouette}${colorKey}`,
         productId: item.productId,
+        productCode: item.product.productCode,
         name: item.product.name,
-        price: item.product.price,
+        price: getSilhouettePrice(item.product.price, item.product.fits, silhouette),
         image: itemImage,
         size: item.size,
         silhouette: silhouette,

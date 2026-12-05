@@ -31,6 +31,7 @@ export default function SavedPage() {
 
     addToCart({
       productId: item.productId,
+      productCode: item.productCode,
       name: item.name,
       price: item.price,
       image: item.image,
@@ -53,7 +54,7 @@ export default function SavedPage() {
             <BackButton fallbackHref="/shop/all" />
           </div>
           <div className="text-center">
-            <h1 className="font-garamond text-[16px] md:text-[18px] text-gray-500 font-semibold tracking-[0.2em] uppercase mb-2">
+            <h1 className="font-garamond text-[14px] text-gray-500 font-medium tracking-[0.1em] uppercase mb-2">
               Your Saved Pieces
             </h1>
             <p className="font-garamond text-[14px] md:text-[15px] italic text-gray-400">
@@ -70,9 +71,6 @@ export default function SavedPage() {
             <div className="w-14 h-14 rounded-full bg-[#F4F8FB] border border-[#79A7D3]/20 flex items-center justify-center text-[#79A7D3] mb-5 shadow-2xs">
               <Heart size={22} strokeWidth={1.5} className="fill-[#79A7D3]/15 text-[#79A7D3]" />
             </div>
-            <h2 className="font-garamond text-2xl md:text-3xl text-gray-800 font-normal mb-3">
-              Your saved list is empty
-            </h2>
             <p className="font-garamond text-[14.5px] md:text-[15.5px] italic text-gray-500 leading-relaxed max-w-md mb-8">
               Explore our latest collections and save pieces you love to revisit or purchase anytime.
             </p>

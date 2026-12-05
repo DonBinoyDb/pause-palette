@@ -2,9 +2,11 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { groupLookbookSlots } from '@/lib/lookbookSlots';
 
 type LookbookItem = {
   id: string;
+  orderIndex: number;
   title: string | null;
   imageUrl: string;
   linkUrl: string | null;
@@ -12,20 +14,17 @@ type LookbookItem = {
 
 export default function LookbookGridClient({ items }: { items: LookbookItem[] }) {
   const [currentPage, setCurrentPage] = useState(0);
-  const itemsPerPage = 5;
-  const totalPages = Math.ceil(items.length / itemsPerPage);
-  
-  const currentItems = items.slice(
-    currentPage * itemsPerPage, 
-    (currentPage + 1) * itemsPerPage
-  );
+  const sets = groupLookbookSlots(items);
+  const totalPages = sets.length;
+  const activePage = Math.min(currentPage, Math.max(0, totalPages - 1));
+  const currentItems = sets[activePage]?.slots ?? [];
 
   const handlePrev = () => {
-    if (currentPage > 0) setCurrentPage(prev => prev - 1);
+    if (activePage > 0) setCurrentPage(activePage - 1);
   };
 
   const handleNext = () => {
-    if (currentPage < totalPages - 1) setCurrentPage(prev => prev + 1);
+    if (activePage < totalPages - 1) setCurrentPage(activePage + 1);
   };
 
   return (
@@ -35,12 +34,13 @@ export default function LookbookGridClient({ items }: { items: LookbookItem[] })
         {currentItems.map((item, index) => {
           // In a 5-item grid, the 4th item (index 3) spans 2 columns
           const isWide = index === 3;
+          if (!item) return <div key={`empty-${index}`} aria-hidden="true" className={`bg-gray-50 ${isWide ? "md:col-span-2 aspect-[16/10] md:aspect-auto" : "aspect-[3/4]"}`} />;
           
           return (
             <div 
               key={item.id} 
               className={`relative group overflow-hidden bg-gray-50 ${
-                isWide ? 'md:col-span-2' : 'md:col-span-1 aspect-[3/4]'
+                isWide ? 'md:col-span-2 aspect-[16/10] md:aspect-auto' : 'md:col-span-1 aspect-[3/4]'
               }`}
             >
               {item.linkUrl ? (
@@ -88,7 +88,7 @@ export default function LookbookGridClient({ items }: { items: LookbookItem[] })
           <button 
             type="button"
             onClick={handlePrev} 
-            disabled={currentPage === 0}
+            disabled={activePage === 0}
             aria-label="Previous lookbook set"
             className="hover:text-gray-900 transition-colors disabled:opacity-30 disabled:cursor-not-allowed p-1 cursor-pointer"
           >
@@ -102,7 +102,7 @@ export default function LookbookGridClient({ items }: { items: LookbookItem[] })
                 type="button"
                 onClick={() => setCurrentPage(i)}
                 className={`w-2 h-2 rounded-full transition-all cursor-pointer ${
-                  currentPage === i ? 'bg-gray-800 scale-125' : 'bg-gray-300 hover:bg-gray-400'
+                  activePage === i ? 'bg-gray-800 scale-125' : 'bg-gray-300 hover:bg-gray-400'
                 }`}
                 aria-label={`Go to lookbook set ${i + 1}`}
               />
@@ -112,7 +112,7 @@ export default function LookbookGridClient({ items }: { items: LookbookItem[] })
           <button 
             type="button"
             onClick={handleNext} 
-            disabled={currentPage === totalPages - 1}
+            disabled={activePage === totalPages - 1}
             aria-label="Next lookbook set"
             className="hover:text-gray-900 transition-colors disabled:opacity-30 disabled:cursor-not-allowed p-1 cursor-pointer"
           >

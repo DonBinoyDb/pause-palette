@@ -1,3 +1,5 @@
+import { generateProductCode, normalizeProductCode } from "@/lib/productCode";
+import { hasInvalidSilhouettePrice } from "@/lib/silhouettePricing";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -39,6 +41,14 @@ export async function PUT(
   try {
     const { id } = await params;
     const data = await request.json();
+    let productCode: string | undefined;
+    if (data.productCode !== undefined) {
+      try { productCode = normalizeProductCode(data.productCode) || generateProductCode(); }
+      catch (error) { return NextResponse.json({ error: (error as Error).message }, { status: 400 }); }
+    }
+    if (hasInvalidSilhouettePrice(data.fits)) {
+      return NextResponse.json({ error: "Silhouette prices must be valid non-negative numbers." }, { status: 400 });
+    }
 
     const existingProduct = await prisma.product.findUnique({
       where: { id },
@@ -69,6 +79,7 @@ export async function PUT(
     const product = await prisma.product.update({
       where: { id },
       data: {
+        ...(productCode !== undefined ? { productCode } : {}),
         name: data.name,
         slug: data.slug,
         description: data.description,
@@ -119,6 +130,9 @@ export async function PUT(
 
     return NextResponse.json(product);
   } catch (error: any) {
+    if (error?.code === "P2002") {
+      return NextResponse.json({ error: "That product code or URL slug is already in use." }, { status: 409 });
+    }
     console.error("PUT /api/products/[id] error:", error);
     return NextResponse.json(
       { 

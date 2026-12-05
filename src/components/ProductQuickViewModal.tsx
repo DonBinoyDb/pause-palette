@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { getSilhouettePrice } from "@/lib/silhouettePricing";
 import Link from "next/link";
 import Image from "next/image";
 import { X, Check, ArrowRight } from "lucide-react";
@@ -9,8 +10,10 @@ import toast from "react-hot-toast";
 
 interface Product {
   id: string;
+  productCode?: string;
   name: string;
   price: number;
+  fits?: { name: string; price?: number }[];
   slug: string;
   images: string[];
   description?: string | null;
@@ -78,11 +81,12 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
     }
     addToCart({
       productId: product.id,
+      productCode: product.productCode,
       name: product.name,
-      price: product.price,
+      price: getSilhouettePrice(product.price, product.fits, "Original"),
       image: selectedImage || product.images?.[0] || "",
       size: selectedSize,
-      silhouette: "Classic",
+      silhouette: "Original",
       color: activeColor ? activeColor.name : undefined,
     });
 
@@ -170,7 +174,7 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
             <p 
               className="font-garamond text-[16px] md:text-[18px] text-gray-800 font-medium mb-3"
             >
-              ₹ {product.price.toLocaleString("en-IN")}
+              ₹ {getSilhouettePrice(product.price, product.fits, "Original").toLocaleString("en-IN")}
             </p>
 
             {/* Description */}
