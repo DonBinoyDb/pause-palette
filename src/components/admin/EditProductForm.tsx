@@ -1,11 +1,13 @@
 "use client";
 
 import AvailableSilhouettes from "@/components/admin/AvailableSilhouettes";
+import CategorizeSilhouettes from "@/components/admin/CategorizeSilhouettes";
 import { ProductSilhouette, silhouetteNameKey } from "@/lib/silhouetteLibrary";
 import ProductCodeInput from "@/components/admin/ProductCodeInput";
 import { getProductCode } from "@/lib/productCode";
 import { hasInvalidSilhouettePrice } from "@/lib/silhouettePricing";
 import SilhouetteCategoryInput from "@/components/admin/SilhouetteCategoryInput";
+import { useSilhouetteCategories } from "@/lib/useSilhouetteCategories";
 import SilhouettePriceInput from "@/components/admin/SilhouettePriceInput";
 
 import { useState, useRef } from "react";
@@ -113,6 +115,8 @@ export default function EditProductForm({
   // UI State
   const [openAccordion, setOpenAccordion] = useState<number | null>(null);
   const [isSilhouetteModalOpen, setIsSilhouetteModalOpen] = useState(false);
+  const { categories: silhouetteCategories, categoryError, retryCategories, addCategory } =
+    useSilhouetteCategories(isSilhouetteModalOpen);
   const [isAddFromProductModalOpen, setIsAddFromProductModalOpen] = useState(false);
   const [newFitName, setNewFitName] = useState("");
   const [newFitPrice, setNewFitPrice] = useState("");
@@ -1600,14 +1604,14 @@ export default function EditProductForm({
               </div>
 
               {/* Description Input */}
-              <div className="relative mb-10">
+              <div className="mb-10">
                 <textarea
+                  aria-label="Product description"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Describe the piece, the fabric, the feel..."
                   className="w-full text-[13px] text-gray-600 leading-relaxed border border-transparent hover:border-gray-200 focus:border-gray-300 focus:bg-gray-50 focus:outline-none p-4 -ml-4 transition-all min-h-[160px] resize-y rounded-md bg-transparent"
                 />
-                {!description && <div className="absolute top-4 left-0 text-[13px] text-gray-400 pointer-events-none">Thoughtfully designed, slowly crafted...</div>}
               </div>
 
               {/* Accordions Editor */}
@@ -1675,9 +1679,19 @@ export default function EditProductForm({
               <h2 className="text-center font-serif text-xl tracking-widest text-gray-800 mb-2">CONFIGURE SILHOUETTES</h2>
               <p className="text-center text-sm text-gray-600 mb-10">Choose existing silhouettes or create new ones for this piece.</p>
 
+              {categoryError && (
+                <p role="alert" className="mb-4 text-sm text-red-700">
+                  {categoryError}{" "}
+                  <button type="button" className="underline cursor-pointer" onClick={retryCategories}>Retry</button>
+                </p>
+              )}
+
+              <CategorizeSilhouettes fits={fits} categories={silhouetteCategories} setFits={setFits} />
+
               <AvailableSilhouettes
                 selected={fits}
                 onSelect={addAvailableSilhouette}
+                categories={silhouetteCategories}
                 excludeProductId={productId}
               />
 
@@ -1795,7 +1809,12 @@ export default function EditProductForm({
                       className="w-full border-b border-gray-300 bg-transparent py-2 text-sm text-gray-800 focus:outline-none focus:border-gray-800 transition-colors placeholder:text-gray-400 font-serif"
                     />
                     <SilhouettePriceInput value={newFitPrice} onChange={setNewFitPrice} />
-                    <SilhouetteCategoryInput value={newFitCategory} onChange={setNewFitCategory} />
+                    <SilhouetteCategoryInput
+                      value={newFitCategory}
+                      onChange={setNewFitCategory}
+                      categories={silhouetteCategories}
+                      onAddCategory={addCategory}
+                    />
                     <div>
                       <span className="text-[10px] text-gray-500 uppercase tracking-wider block mb-1 font-medium">
                         Description Paragraph (Craftsmanship, styling, and cut drape):
@@ -1980,13 +1999,6 @@ export default function EditProductForm({
                               value={fitItem.price ?? ""}
                               onChange={(value) => setFits(prev => prev.map((item, i) =>
                                 i === idx ? { ...item, price: value === "" ? undefined : Number(value) } : item
-                              ))}
-                            />
-
-                            <SilhouetteCategoryInput
-                              value={fitItem.category ?? ""}
-                              onChange={(value) => setFits(prev => prev.map((item, i) =>
-                                i === idx ? { ...item, category: value || undefined } : item
                               ))}
                             />
 

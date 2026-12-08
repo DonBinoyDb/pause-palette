@@ -1,6 +1,7 @@
 "use client";
 
 import { getSilhouettePrice } from "@/lib/silhouettePricing";
+import { groupProductSilhouettes, silhouetteCategoryKey } from "@/lib/silhouetteLibrary";
 
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -107,6 +108,8 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
         },
         ...rawSilhouettes,
       ];
+  const silhouetteGroups = groupProductSilhouettes(availableSilhouettes);
+  const showSilhouetteGroupNames = silhouetteGroups.some(({ name }) => silhouetteCategoryKey(name) !== "general");
 
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [openAccordion, setOpenAccordion] = useState<string | null>(null);
@@ -431,48 +434,54 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
                     View cuts
                   </button>
                 </div>
-                <div className="flex flex-wrap gap-3">
-                  {availableSilhouettes.map((fitItem) => {
-                    const isSelected = selectedSilhouette === fitItem.name;
-                    return (
-                      <button
-                        key={fitItem.name}
-                        type="button"
-                        suppressHydrationWarning
-                        onClick={() => {
-                          setSelectedSilhouette(fitItem.name);
-                          if (selectionError.silhouette) {
-                            setSelectionError(prev => ({ ...prev, silhouette: false }));
-                          }
-                          setIsSilhouetteDrawerOpen(true);
-                        }}
-                        className={`min-w-[110px] px-4 py-3 rounded-sm border flex flex-col items-center justify-center gap-2 text-[13px] font-garamond tracking-wide transition-all cursor-pointer ${
-                          isSelected
-                            ? "border-[#79A7D3] ring-1 ring-[#79A7D3] bg-[#F4F8FB]/40 text-[#79A7D3] font-medium shadow-xs"
-                            : selectionError.silhouette
-                            ? "border-red-300 hover:border-red-400 bg-red-50/20 text-gray-700"
-                            : "border-gray-200 hover:border-gray-400 bg-white text-gray-600"
-                        }`}
-                      >
-                        {fitItem.iconUrl && (
-                          <div className="w-14 h-14 shrink-0 flex items-center justify-center">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={fitItem.iconUrl} alt={fitItem.name} className="w-full h-full object-contain mix-blend-multiply" />
-                          </div>
-                        )}
-                        <span className="text-center leading-tight">{fitItem.name}</span>
-                        {fitItem.category && (
-                          <span className="text-[10px] uppercase tracking-wider text-gray-500">{fitItem.category}</span>
-                        )}
-                        <span className="text-xs">₹{getSilhouettePrice(product.price, product.fits, fitItem.name).toLocaleString("en-IN")}</span>
-                        {(fitItem as any).isOriginal && fitItem.name.toLowerCase() !== "original" && (
-                          <span className="text-[9.5px] uppercase tracking-wider text-gray-400 font-medium -mt-1">
-                            Original
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
+                <div className="space-y-3">
+                  {silhouetteGroups.map(({ name, fits }) => (
+                    <div key={name} role="group" aria-label={name}>
+                      {showSilhouetteGroupNames && (
+                        <p className="mb-2 text-[11px] uppercase tracking-wider text-gray-500">{name}</p>
+                      )}
+                      <div className="flex flex-wrap gap-3">
+                        {fits.map((fitItem) => {
+                          const isSelected = selectedSilhouette === fitItem.name;
+                          return (
+                            <button
+                              key={fitItem.name}
+                              type="button"
+                              suppressHydrationWarning
+                              onClick={() => {
+                                setSelectedSilhouette(fitItem.name);
+                                if (selectionError.silhouette) {
+                                  setSelectionError(prev => ({ ...prev, silhouette: false }));
+                                }
+                                setIsSilhouetteDrawerOpen(true);
+                              }}
+                              className={`min-w-[110px] px-4 py-3 rounded-sm border flex flex-col items-center justify-center gap-2 text-[13px] font-garamond tracking-wide transition-all cursor-pointer ${
+                                isSelected
+                                  ? "border-[#79A7D3] ring-1 ring-[#79A7D3] bg-[#F4F8FB]/40 text-[#79A7D3] font-medium shadow-xs"
+                                  : selectionError.silhouette
+                                  ? "border-red-300 hover:border-red-400 bg-red-50/20 text-gray-700"
+                                  : "border-gray-200 hover:border-gray-400 bg-white text-gray-600"
+                              }`}
+                            >
+                              {fitItem.iconUrl && (
+                                <div className="w-14 h-14 shrink-0 flex items-center justify-center">
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img src={fitItem.iconUrl} alt={fitItem.name} className="w-full h-full object-contain mix-blend-multiply" />
+                                </div>
+                              )}
+                              <span className="text-center leading-tight">{fitItem.name}</span>
+                              <span className="text-xs">₹{getSilhouettePrice(product.price, product.fits, fitItem.name).toLocaleString("en-IN")}</span>
+                              {fitItem.isOriginal && fitItem.name.toLowerCase() !== "original" && (
+                                <span className="text-[9.5px] uppercase tracking-wider text-gray-400 font-medium -mt-1">
+                                  Original
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
 

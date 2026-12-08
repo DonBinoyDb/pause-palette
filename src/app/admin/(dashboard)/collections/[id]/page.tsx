@@ -20,6 +20,7 @@ export default function EditCollectionPage({ params }: { params: Promise<{ id: s
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
+  const [detailDescription, setDetailDescription] = useState("");
   const [coverImage, setCoverImage] = useState("");
   const [images, setImages] = useState<string[]>([]);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -36,6 +37,7 @@ export default function EditCollectionPage({ params }: { params: Promise<{ id: s
         setName(data.name || "");
         setSlug(data.slug || "");
         setDescription(data.description || "");
+        setDetailDescription(data.detailDescription || "");
         const fetchedImages: string[] =
           Array.isArray(data.images) && data.images.length > 0
             ? data.images
@@ -139,6 +141,7 @@ export default function EditCollectionPage({ params }: { params: Promise<{ id: s
           name,
           slug,
           description,
+          detailDescription,
           coverImage: finalCover,
           images,
         }),
@@ -217,10 +220,21 @@ export default function EditCollectionPage({ params }: { params: Promise<{ id: s
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-[12px] text-gray-500 font-semibold tracking-wide">Description</label>
-            <textarea 
+            <label htmlFor="collection-listing-description" className="text-[12px] text-gray-500 font-semibold tracking-wide">Collections Listing Description</label>
+            <textarea
+              id="collection-listing-description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
+              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-300 transition-all bg-[#F8F9FD] min-h-[100px]"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="collection-detail-description" className="text-[12px] text-gray-500 font-semibold tracking-wide">Collection Detail Page Description</label>
+            <textarea
+              id="collection-detail-description"
+              value={detailDescription}
+              onChange={(e) => setDetailDescription(e.target.value)}
               className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-300 transition-all bg-[#F8F9FD] min-h-[100px]"
             />
           </div>

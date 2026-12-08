@@ -1,4 +1,5 @@
 import Link from "next/link";
+import FooterNewsletter from "./FooterNewsletter";
 
 export default function Footer() {
   return (
@@ -37,17 +38,7 @@ export default function Footer() {
             <p className="italic text-gray-500 mb-4 text-[15px]" style={{ fontFamily: "'EB Garamond', Garamond, serif" }}>
               New pieces, new stories, and notes from<br/>our making journal.
             </p>
-            <div className="flex items-center border border-gray-300 p-2">
-              <input 
-                type="email" 
-                suppressHydrationWarning
-                placeholder="Enter Email Address" 
-                className="bg-transparent outline-none text-sm w-full italic text-gray-400 placeholder-gray-400 px-2"
-              />
-              <button suppressHydrationWarning className="text-sm text-gray-600 hover:text-gray-900 transition-colors shrink-0 px-2">
-                Subscribe
-              </button>
-            </div>
+            <FooterNewsletter />
           </div>
         </div>
         

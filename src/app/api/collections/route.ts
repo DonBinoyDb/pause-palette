@@ -16,7 +16,7 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { name, slug, description, coverImage, images } = body;
+    const { name, slug, description, detailDescription = description, coverImage, images } = body;
 
     if (!name || !slug) {
       return new NextResponse("Name and slug are required", { status: 400 });
@@ -33,6 +33,7 @@ export async function POST(request: Request) {
         name,
         slug,
         description,
+        detailDescription,
         coverImage: effectiveCover,
         images: imageArray,
       },
