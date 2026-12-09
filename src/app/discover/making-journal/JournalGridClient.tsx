@@ -360,7 +360,7 @@ export default function JournalGridClient({ journals }: { journals: Journal[] })
             </div>
 
             {/* Modal Right: Text Story */}
-            <div className="md:w-1/2 p-6 sm:p-8 md:p-10 flex flex-col justify-between overflow-y-auto max-h-[50vh] md:max-h-[85vh]">
+            <div className="md:w-1/2 p-6 sm:p-8 md:p-10 overflow-y-auto max-h-[50vh] md:max-h-[85vh]">
               <div>
                 {/* Date & Collection Tag */}
                 <div className="flex items-center gap-2 mb-3">
@@ -369,6 +369,7 @@ export default function JournalGridClient({ journals }: { journals: Journal[] })
                       month: "long",
                       day: "numeric",
                       year: "numeric",
+                      timeZone: "UTC",
                     })}
                   </span>
                   <span className="text-gray-300">•</span>
@@ -390,11 +391,6 @@ export default function JournalGridClient({ journals }: { journals: Journal[] })
                 </div>
               </div>
 
-              {/* Modal Footer Note */}
-              <div className="pt-8 mt-8 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-400 font-serif italic">
-                <span>Pause Palette Studio Notes</span>
-                <span className="tracking-widest uppercase not-italic text-[10px] text-gray-500">Vol. 01</span>
-              </div>
             </div>
           </div>
         </div>

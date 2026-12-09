@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { parseJournalDate } from "@/lib/journalDate";
 
 export async function GET() {
   try {
@@ -15,12 +16,18 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const data = await request.json();
+    const createdAt = data.date === undefined ? undefined : parseJournalDate(data.date);
+    if (createdAt === null) {
+      return NextResponse.json({ error: "Enter a valid journal date." }, { status: 400 });
+    }
+
     const journal = await prisma.journal.create({
       data: {
         title: data.title,
         content: data.content,
         imageUrl: data.imageUrl,
         isPublished: data.isPublished,
+        ...(createdAt && { createdAt }),
       },
     });
     return NextResponse.json(journal, { status: 201 });

@@ -34,7 +34,7 @@ export async function PUT(
   try {
     const { id } = await params;
     const body = await request.json();
-    const { name, slug, description, coverImage, images } = body;
+    const { name, slug, description, detailDescription, coverImage, images } = body;
 
     if (!name || !slug) {
       return new NextResponse("Name and slug are required", { status: 400 });
@@ -54,6 +54,7 @@ export async function PUT(
         name,
         slug,
         description,
+        ...(detailDescription !== undefined ? { detailDescription } : {}),
         coverImage: effectiveCover,
         ...(imageArray !== undefined ? { images: imageArray } : {}),
       },

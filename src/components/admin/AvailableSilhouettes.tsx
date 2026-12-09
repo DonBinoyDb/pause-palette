@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AvailableSilhouette, ProductSilhouette, silhouetteNameKey } from "@/lib/silhouetteLibrary";
+import { AvailableSilhouette, ProductSilhouette, silhouetteCategoryKey, silhouetteNameKey } from "@/lib/silhouetteLibrary";
 
-export default function AvailableSilhouettes({ selected, onSelect, excludeProductId }: {
+export default function AvailableSilhouettes({ selected, onSelect, excludeProductId, categories }: {
   selected: ProductSilhouette[];
   onSelect: (silhouette: ProductSilhouette) => void;
   excludeProductId?: string;
+  categories: string[];
 }) {
   const [items, setItems] = useState<AvailableSilhouette[]>([]);
   const [loading, setLoading] = useState(true);
@@ -40,8 +41,12 @@ export default function AvailableSilhouettes({ selected, onSelect, excludeProduc
   }, [excludeProductId, attempt]);
 
   const chosenNames = new Set(selected.map((fit) => silhouetteNameKey(fit.name)));
+  const categoryOptions = new Map(
+    [...categories, ...items.map(({ silhouette }) => silhouette.category?.trim() || "General")]
+      .map((name) => [silhouetteCategoryKey(name), name])
+  );
   const filtered = items.filter(({ silhouette, sourceProductName }) =>
-    (!category || silhouette.category === category) &&
+    (!category || (silhouetteCategoryKey(silhouette.category) || "general") === category) &&
     `${silhouette.name} ${sourceProductName}`.toLowerCase().includes(search.trim().toLowerCase())
   );
 
@@ -66,7 +71,8 @@ export default function AvailableSilhouettes({ selected, onSelect, excludeProduc
               className="w-full min-w-0 border border-gray-200 rounded px-3 py-2 text-sm text-gray-800" />
             <select aria-label="Filter silhouettes by category" value={category} onChange={(event) => setCategory(event.target.value)}
               className="border border-gray-200 rounded px-3 py-2 text-sm text-gray-800">
-              <option value="">All categories</option><option value="Men">Men</option><option value="Women">Women</option>
+              <option value="">All categories</option>
+              {[...categoryOptions].map(([key, name]) => <option key={key} value={key}>{name}</option>)}
             </select>
           </div>
           <div className="max-h-80 overflow-y-auto space-y-3">

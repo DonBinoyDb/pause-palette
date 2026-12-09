@@ -42,11 +42,12 @@ export default async function MakingJournalPage() {
 
           {/* Illustrations Right */}
           <div className="md:w-[58%] flex items-end justify-end gap-2 relative">
-            <div className="w-[48%] flex justify-end pb-8">
+            <div className="w-[48%] flex justify-end">
+              {/* Keep the baseline fixed and fade clouds that extend into the stacked text on mobile. */}
               <img
                 src="/images/artwork/boat.png"
                 alt="Boat Illustration"
-                className="w-full max-w-[450px] object-contain"
+                className="w-full max-w-[450px] origin-[20%_100%] scale-[1.3325] object-contain md:origin-[28%_100%] max-md:[mask-image:linear-gradient(to_bottom,transparent_calc(25%_-_21px),black_calc(25%_-_9px))]"
               />
             </div>
             <div className="w-[52%] flex justify-end">

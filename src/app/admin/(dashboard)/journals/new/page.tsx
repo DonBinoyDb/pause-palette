@@ -19,6 +19,7 @@ export default function NewJournalItem() {
   
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [date, setDate] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [isPublished, setIsPublished] = useState(true);
 
@@ -110,6 +111,10 @@ export default function NewJournalItem() {
       toast.error("Title and content are required.");
       return;
     }
+    if (!date) {
+      toast.error("Date is required.");
+      return;
+    }
     
     setLoading(true);
     try {
@@ -119,6 +124,7 @@ export default function NewJournalItem() {
         body: JSON.stringify({
           title,
           content,
+          date,
           imageUrl,
           isPublished,
         }),
@@ -184,6 +190,18 @@ export default function NewJournalItem() {
               suppressHydrationWarning
               onChange={(e) => setTitle(e.target.value)}
               placeholder="E.g. The story of our new collection"
+              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all bg-[#F8F9FD]"
+              required
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="journal-date" className="text-[12px] text-gray-500 font-semibold tracking-wide">Date</label>
+            <input
+              id="journal-date"
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
               className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all bg-[#F8F9FD]"
               required
             />

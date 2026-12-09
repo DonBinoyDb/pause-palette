@@ -93,7 +93,7 @@ export default function JournalsManager() {
                 <p className="text-sm text-gray-600 line-clamp-3 mb-4 flex-grow">{item.content}</p>
                 
                 <div className="flex justify-between items-center text-xs text-gray-400 font-medium pt-4 border-t border-gray-100 shrink-0">
-                  <span>{new Date(item.createdAt).toLocaleDateString()}</span>
+                  <span>{new Date(item.createdAt).toLocaleDateString(undefined, { timeZone: "UTC" })}</span>
                   <span className={`px-2 py-1 rounded-full ${item.isPublished ? 'bg-green-100 text-green-600' : 'bg-amber-100 text-amber-600'}`}>
                     {item.isPublished ? 'Published' : 'Draft'}
                   </span>

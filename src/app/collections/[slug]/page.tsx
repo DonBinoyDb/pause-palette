@@ -67,7 +67,7 @@ export default async function CollectionInnerPage({ params }: { params: Promise<
             <p className="text-[11px] md:text-[13px] tracking-[0.15em] text-gray-400 uppercase mb-4 md:mb-8 text-center md:text-left">Collection</p>
             
             <p className="text-[15px] md:text-[17px] text-gray-500 leading-relaxed mb-6 whitespace-pre-wrap text-center md:text-left">
-              {collectionData.description || "A beautiful collection of thoughtfully designed pieces."}
+              {collectionData.detailDescription || "A beautiful collection of thoughtfully designed pieces."}
             </p>
           </div>
         </div>

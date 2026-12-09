@@ -14,6 +14,7 @@ export default function EditJournalItem() {
   const params = useParams();
   const id = params.id as string;
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const originalDate = useRef("");
   
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
@@ -22,6 +23,7 @@ export default function EditJournalItem() {
   
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [date, setDate] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [isPublished, setIsPublished] = useState(true);
 
@@ -38,6 +40,8 @@ export default function EditJournalItem() {
         const data = await res.json();
         setTitle(data.title || "");
         setContent(data.content || "");
+        originalDate.current = data.createdAt.slice(0, 10);
+        setDate(originalDate.current);
         setImageUrl(data.imageUrl || "");
         setIsPublished(data.isPublished ?? true);
       } else {
@@ -141,6 +145,10 @@ export default function EditJournalItem() {
       toast.error("Title and content are required.");
       return;
     }
+    if (!date) {
+      toast.error("Date is required.");
+      return;
+    }
     
     setLoading(true);
     try {
@@ -150,6 +158,7 @@ export default function EditJournalItem() {
         body: JSON.stringify({
           title,
           content,
+          date: date === originalDate.current ? undefined : date,
           imageUrl,
           isPublished,
         }),
@@ -223,6 +232,18 @@ export default function EditJournalItem() {
               suppressHydrationWarning
               onChange={(e) => setTitle(e.target.value)}
               placeholder="E.g. The story of our new collection"
+              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all bg-[#F8F9FD]"
+              required
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="journal-date" className="text-[12px] text-gray-500 font-semibold tracking-wide">Date</label>
+            <input
+              id="journal-date"
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
               className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all bg-[#F8F9FD]"
               required
             />

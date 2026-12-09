@@ -19,6 +19,28 @@ export function silhouetteNameKey(name: string): string {
   return name.trim().toLowerCase();
 }
 
+export const DEFAULT_PRODUCT_SILHOUETTE_CATEGORIES = ["Men", "Women"];
+
+export function silhouetteCategoryKey(category: unknown): string {
+  return typeof category === "string" ? category.trim().replace(/\s+/g, " ").toLowerCase() : "";
+}
+
+export function groupProductSilhouettes<T extends { category?: string }>(fits: T[]) {
+  const groups = new Map<string, { name: string; fits: T[] }>();
+  for (const fit of fits) {
+    const category = typeof fit.category === "string" ? fit.category.trim() : "";
+    const key = silhouetteCategoryKey(category) || "general";
+    const name = key === "general" ? "General" : category;
+    const group = groups.get(key);
+    if (group) {
+      group.fits.push(fit);
+    } else {
+      groups.set(key, { name, fits: [fit] });
+    }
+  }
+  return [...groups.values()];
+}
+
 /** Keep distinct cuts, images, categories and prices even when names match. */
 export function collectPublishedSilhouettes(products: {
   name: string;

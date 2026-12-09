@@ -15,6 +15,7 @@ export default function CollectionsManager() {
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
+  const [detailDescription, setDetailDescription] = useState("");
   const [coverImage, setCoverImage] = useState("");
   const [images, setImages] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
@@ -49,6 +50,7 @@ export default function CollectionsManager() {
     setName("");
     setSlug("");
     setDescription("");
+    setDetailDescription("");
     setCoverImage("");
     setImages([]);
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -68,6 +70,7 @@ export default function CollectionsManager() {
           name,
           slug,
           description,
+          detailDescription,
           coverImage: finalCover,
           images,
         }),
@@ -379,11 +382,21 @@ export default function CollectionsManager() {
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-sm font-medium text-gray-700">Description</label>
-                  <textarea 
+                  <label htmlFor="collection-listing-description" className="text-sm font-medium text-gray-700">Collections Listing Description</label>
+                  <textarea
+                    id="collection-listing-description"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Brief description of the collection..."
+                    className="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors min-h-[80px] resize-y"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="collection-detail-description" className="text-sm font-medium text-gray-700">Collection Detail Page Description</label>
+                  <textarea
+                    id="collection-detail-description"
+                    value={detailDescription}
+                    onChange={(e) => setDetailDescription(e.target.value)}
                     className="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors min-h-[80px] resize-y"
                   />
                 </div>
