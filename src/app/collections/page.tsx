@@ -59,7 +59,7 @@ export default async function CollectionsPage() {
                   className="flex flex-col md:flex-row items-center gap-8 md:gap-12 lg:gap-16 xl:gap-20 group"
                 >
                   {/* Left: Hero carousel showing exact collection images */}
-                  <div className="w-full md:w-[64%] lg:w-[68%] xl:w-[70%] relative overflow-hidden bg-gray-100 rounded-xs shadow-xs">
+                  <div className="w-[calc(100%+2rem)] md:w-[64%] lg:w-[68%] xl:w-[70%] relative overflow-hidden bg-gray-100 md:rounded-xs shadow-xs">
                     <CollectionCarousel
                       images={collectionImages}
                       collectionName={collection.name}

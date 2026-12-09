@@ -12,7 +12,7 @@ export default function Navbar({ variant = "light" }: { variant?: "light" | "dar
   const isGlass = variant === "glass";
   const headerBg = isGlass ? "bg-white/40 backdrop-blur-md border-b border-white/50 shadow-sm" : "bg-transparent";
   const borderColor = variant === "light" ? "border-white/20" : "border-gray-200";
-  const bgColor = variant === "light" ? "bg-white/10" : "bg-white/95";
+  const bgColor = variant === "light" ? "bg-gray-950/40" : "bg-gray-100/90";
   const hoverBg = variant === "light" ? "hover:bg-white/20" : "hover:bg-gray-100";
   const hoverTextColor = variant === "light" ? "hover:text-white" : "hover:text-black";
   const childTextColor = variant === "light" ? "text-white/80" : "text-gray-600";
