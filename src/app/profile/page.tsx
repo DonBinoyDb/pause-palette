@@ -343,7 +343,7 @@ export default function ProfilePage() {
         </div>
 
         <div className="mb-8 md:mb-10 text-left">
-          <h1 className="font-garamond text-[14px] text-gray-500 font-medium tracking-[0.1em] uppercase mb-3">
+          <h1 className="font-garamond text-[14px] text-[#4e79b6] font-medium tracking-[0.1em] uppercase mb-3">
             My Account
           </h1>
           <p className="text-gray-500 italic text-[14px] md:text-[15px] font-garamond break-words">
@@ -400,6 +400,12 @@ export default function ProfilePage() {
                 >
                   Account Details
                 </button>
+                <Link
+                  href="/shop/all"
+                  className="text-left text-xs tracking-[0.15em] uppercase text-gray-400 hover:text-gray-900 transition-colors"
+                >
+                  Explore Catalog
+                </Link>
               </nav>
 
               <div className="pt-8 border-t border-gray-100">
@@ -442,13 +448,7 @@ export default function ProfilePage() {
                   </div>
                 ) : userOrders.length === 0 ? (
                   <div className="py-24 text-center bg-white border border-gray-100 p-8 rounded-xs">
-                    <p className="text-gray-500 font-garamond italic text-base mb-4">You haven't placed any orders yet.</p>
-                    <Link
-                      href="/shop/all"
-                      className="inline-block border-b border-gray-900 text-gray-900 text-xs tracking-[0.15em] uppercase pb-1 hover:text-gray-500 hover:border-gray-500 transition-colors"
-                    >
-                      Explore Catalog
-                    </Link>
+                    <p className="text-gray-500 font-garamond italic text-base">You haven't placed any orders yet.</p>
                   </div>
                 ) : (
                   <div className="space-y-6">

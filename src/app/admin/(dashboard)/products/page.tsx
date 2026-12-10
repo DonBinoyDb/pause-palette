@@ -81,8 +81,10 @@ export default function ProductsManager() {
     }
   };
 
-  const filteredProducts = products.filter(p => 
-    p.name.toLowerCase().includes(search.toLowerCase())
+  const query = search.trim().toLowerCase();
+  const filteredProducts = products.filter(product =>
+    product.name.toLowerCase().includes(query) ||
+    getProductCode(product).toLowerCase().includes(query)
   );
 
   return (
@@ -114,7 +116,7 @@ export default function ProductsManager() {
               <input 
                 suppressHydrationWarning
                 type="text" 
-                placeholder="Search products by name..."
+                placeholder="Search by product name or code..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
