@@ -247,7 +247,7 @@ export default function ContactSettingsPage() {
               </div>
               <ul className="space-y-1.5 text-[11px] text-emerald-900/90 list-disc list-inside">
                 <li>
-                  <strong>Cart WhatsApp Checkout:</strong> When buyers click &ldquo;Checkout via WhatsApp&rdquo; in their shopping bag, their selected pieces, measurements, and total price open directly in chat with this number.
+                  <strong>Cart WhatsApp Checkout:</strong> When buyers click &ldquo;Checkout via WhatsApp&rdquo; on the checkout page, their delivery details, selected pieces, and estimated total open in a chat with this number.
                 </li>
                 <li>
                   <strong>Contact Page:</strong> The &ldquo;Chat with Us&rdquo; button directs prospective customers directly to this number.

@@ -4,15 +4,6 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
-  async redirects() {
-    return [
-      {
-        source: "/checkout",
-        destination: "/cart",
-        permanent: true,
-      },
-    ];
-  },
   images: {
     dangerouslyAllowSVG: true,
     contentDispositionType: 'attachment',

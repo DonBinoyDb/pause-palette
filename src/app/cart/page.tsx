@@ -1,13 +1,12 @@
 "use client";
 
-import { getProductCode } from "@/lib/productCode";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BackButton from "@/components/BackButton";
 import { useShop } from "@/context/ShopContext";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Minus, Plus, X, ArrowRight, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 
@@ -15,68 +14,12 @@ export default function CartPage() {
   const { cart, removeFromCart, updateQuantity, cartTotal } = useShop();
   const { status } = useSession();
   const router = useRouter();
-  const [whatsappNumber, setWhatsappNumber] = useState("917907629021");
 
   useEffect(() => {
     if (status === "unauthenticated") {
       router.push("/login");
     }
   }, [status, router]);
-
-  useEffect(() => {
-    fetch("/api/settings/contact")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.whatsappNumber) {
-          const digits = data.whatsappNumber.replace(/\D/g, "");
-          if (digits) setWhatsappNumber(digits);
-        }
-      })
-      .catch(() => {});
-  }, []);
-
-  const handleWhatsAppCheckout = () => {
-    if (cart.length === 0 || cart.some((item) => item.isOutOfStock)) return;
-    const phoneNumber = whatsappNumber || "917907629021"; 
-
-    let message = "Hello Pause Palette!\n\n";
-    message += "I would like to order the following pieces.\n\n";
-    message += "ORDER DETAILS\n";
-
-    cart.forEach((item, index) => {
-      const code = item.curatedDetails?.isCurated
-        ? (item.curatedDetails.mode ? `PP-CUR-${item.curatedDetails.mode.toUpperCase()}` : "PP-CURATED")
-        : (item.productId ? getProductCode({ id: item.productId, productCode: item.productCode }) : "PP-PIECE");
-
-      const technique = item.curatedDetails?.technique 
-        || (item.curatedDetails?.mode === "embroidery" ? "Theme Embroidery" : item.curatedDetails?.mode === "illustration" ? "Original Print" : item.curatedDetails?.mode === "solid" ? "Pure Solid Linen" : "Handcrafted");
-
-      const silhouette = item.curatedDetails?.silhouetteName 
-        || (item.silhouette ? item.silhouette.replace(/-/g, " ") : "Signature Fit");
-
-      const colour = item.curatedDetails?.colorName 
-        || item.color 
-        || "Standard";
-
-      if (cart.length > 1) {
-        message += `[Item ${index + 1}]\n`;
-      }
-      message += `Product Code : ${code}\n`;
-      message += `Product: ${item.name}\n`;
-      message += `Technique: ${technique}\n`;
-      message += `Silhouette: ${silhouette}\n`;
-      message += `Size: ${item.size}\n`;
-      message += `Linen Colour: ${colour}\n`;
-      message += `Quantity: ${item.quantity}\n\n`;
-    });
-
-    message += `ORDER TOTAL: ₹${cartTotal.toLocaleString("en-IN")}\n\n`;
-    message += "Payment pending.\n\n";
-    message += "Please confirm availability, shipping charges, and payment instructions.";
-
-    const encodedMessage = encodeURIComponent(message);
-    window.open(`https://wa.me/${phoneNumber}?text=${encodedMessage}`, "_blank", "noopener,noreferrer");
-  };
 
   const totalQuantity = cart.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -354,14 +297,13 @@ export default function CartPage() {
                       </p>
                     </div>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={handleWhatsAppCheckout}
+                    <Link
+                      href="/checkout"
                       className="w-full group border border-[#79A7D3] bg-[#79A7D3] hover:bg-[#6894BE] text-white py-4 px-6 flex items-center justify-center gap-2 transition-all duration-200 font-garamond text-xs sm:text-[13px] tracking-[0.18em] uppercase font-medium shadow-xs"
                     >
-                      <span>Checkout via WhatsApp</span>
+                      <span>Checkout</span>
                       <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
-                    </button>
+                    </Link>
                   )}
 
                   <Link
