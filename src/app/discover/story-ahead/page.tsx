@@ -8,7 +8,7 @@ export default function StoryAheadPage() {
     <main className="flex min-h-screen flex-col bg-white">
       <Navbar variant="dark" />
       
-      <div className="pt-32 pb-24 px-6 md:px-12 lg:px-24 container mx-auto w-full max-w-[1400px]">
+      <div className="pt-32 pb-24 px-6 md:px-12 lg:px-24 md:container mx-auto w-full max-w-[1400px]">
         <div className="mb-6">
           <BackButton fallbackHref="/" />
         </div>
@@ -56,7 +56,7 @@ export default function StoryAheadPage() {
             </div>
 
           </div>
-          <div className="md:col-span-5 w-full aspect-[2/3] md:aspect-auto overflow-hidden bg-gray-50">
+          <div className="max-md:-mx-6 md:col-span-5 md:w-full aspect-[2/3] md:aspect-auto overflow-hidden bg-gray-50">
             <img 
               src="/images/stry_ahead1.png" 
               alt="The Story Ahead - Pause Palette" 
@@ -99,7 +99,7 @@ export default function StoryAheadPage() {
             </div>
 
           </div>
-          <div className="md:col-span-5 w-full aspect-[2/3] md:aspect-auto overflow-hidden bg-gray-50">
+          <div className="max-md:-mx-6 md:col-span-5 md:w-full aspect-[2/3] md:aspect-auto overflow-hidden bg-gray-50">
             <img 
               src="/images/stry_ahead2.png" 
               alt="A Slower Way Forward" 
@@ -142,7 +142,7 @@ export default function StoryAheadPage() {
             </div>
 
           </div>
-          <div className="md:col-span-5 grid grid-cols-2 gap-2 w-full">
+          <div className="max-md:-mx-6 md:col-span-5 grid grid-cols-2 gap-2 md:w-full">
             <div className="aspect-[2/3] w-full overflow-hidden bg-gray-50">
               <img 
                 src="/images/stry_ahead3.png" 

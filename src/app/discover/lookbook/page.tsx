@@ -43,9 +43,9 @@ export default async function LookbookPage() {
         </div>
 
         {/* Dynamic Grid Section */}
-        <div className="px-4 md:px-8 lg:px-16 max-w-[1400px] mx-auto">
+        <div className="md:px-8 lg:px-16 max-w-[1400px] mx-auto">
           {lookbookItems.length === 0 ? (
-            <div className="text-center py-24 text-gray-400 font-serif italic">
+            <div className="text-center max-md:px-4 py-24 text-gray-400 font-serif italic">
               New lookbook coming soon.
             </div>
           ) : (

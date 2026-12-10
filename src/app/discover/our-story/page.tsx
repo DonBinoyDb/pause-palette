@@ -149,7 +149,9 @@ export default function OurStoryPage() {
             <ArtOfMaking />
 
             {/* 6. Story Images */}
-            <StoryImages />
+            <div className="max-md:-mx-6">
+              <StoryImages />
+            </div>
           </div>
 
           {/* DESKTOP VIEW (hidden lg:grid) - 100% Unchanged */}

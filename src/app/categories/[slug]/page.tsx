@@ -54,7 +54,7 @@ export default async function CategoryInnerPage({ params }: { params: Promise<{ 
         <div className="flex flex-col md:flex-row gap-6 md:gap-12 lg:gap-20 mb-12 md:mb-24">
           
           {/* Left: Image Carousel */}
-          <div className="w-full md:w-1/2 relative">
+          <div className="max-md:-mx-4 md:w-1/2 relative">
             <div className="aspect-[4/5] relative w-full overflow-hidden bg-gray-100">
                {/* eslint-disable-next-line @next/next/no-img-element */}
                <img 
