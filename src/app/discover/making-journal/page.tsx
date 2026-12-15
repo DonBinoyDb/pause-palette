@@ -43,12 +43,39 @@ export default async function MakingJournalPage() {
           {/* Illustrations Right */}
           <div className="md:w-[58%] flex items-end justify-end gap-2 relative">
             <div className="w-[48%] flex justify-end">
-              {/* Keep the baseline fixed and fade clouds that extend into the stacked text on mobile. */}
-              <img
-                src="/images/artwork/boat.png"
-                alt="Boat Illustration"
-                className="w-full max-w-[450px] origin-[20%_100%] scale-[1.3325] object-contain md:origin-[28%_100%] max-md:[mask-image:linear-gradient(to_bottom,transparent_calc(25%_-_21px),black_calc(25%_-_9px))]"
-              />
+              <svg
+                viewBox="0 0 886 1181"
+                width="886"
+                height="1181"
+                role="img"
+                aria-label="Boat Illustration"
+                className="h-auto w-full max-w-[450px] origin-bottom [transform:translateY(-2.46471%)_scale(0.864979)]"
+              >
+                <defs>
+                  <image id="journal-boat" href="/images/artwork/boat.png" width="886" height="1181" />
+                  <clipPath id="journal-hull">
+                    <path d="M0 485H886V885H760L740 904V928L600 976H380L260 928V900L240 885H0Z" />
+                  </clipPath>
+                  <clipPath id="journal-background">
+                    <path d="M0 0H886V485H0Z M0 885H240L260 900V928L380 976H600L740 928V904L760 885H886V1135L820 1130L540 1165L160 1110L0 1150Z" />
+                  </clipPath>
+                </defs>
+                <use href="#journal-boat" clipPath="url(#journal-background)" />
+                <use
+                  href="#journal-boat"
+                  clipPath="url(#journal-hull)"
+                  transform="translate(35 64) scale(0.93)"
+                />
+                {/* The source cuts through the last wave. Keep its full stroke inside the viewBox. */}
+                <path
+                  d="M12 1174C180 1100 330 1150 482 1170S755 1144 874 1157"
+                  fill="none"
+                  stroke="#ccde8e"
+                  strokeWidth="12"
+                  strokeLinecap="round"
+                  strokeDasharray="13 24"
+                />
+              </svg>
             </div>
             <div className="w-[52%] flex justify-end">
               <img

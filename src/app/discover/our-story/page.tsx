@@ -201,10 +201,11 @@ export default function OurStoryPage() {
         </div>
 
         {/* Full Width Footer Image */}
-        <div className="w-full h-[50vh] lg:h-[70vh] min-h-[400px] lg:min-h-[500px] relative overflow-hidden bg-gray-50">
+        <div className="w-full h-[50vh] lg:h-[70vh] min-h-[400px] lg:min-h-[max(500px,42vw)] relative overflow-hidden bg-gray-50">
           <Image 
             src="/images/story-clothesline.jpg" 
             alt="Shirts on a clothesline outdoors" 
+            unoptimized
             fill 
             className="object-cover object-center" 
             sizes="100vw"
