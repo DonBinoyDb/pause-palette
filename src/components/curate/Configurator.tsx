@@ -127,9 +127,6 @@ export default function Configurator() {
       .then((res) => res.json())
       .then((data) => {
         setSettings(data);
-        const silList = data.silhouettes?.length ? data.silhouettes : DEFAULT_SILHOUETTES;
-        if (silList.length > 0) setSelectedSilhouetteId(silList[0].id);
-
         const pricing = data.pricing || DEFAULT_PRICING;
         if (pricing.linenColors?.length > 0) setSelectedColorId(pricing.linenColors[0].id);
 
@@ -138,7 +135,6 @@ export default function Configurator() {
       })
       .catch((err) => {
         console.error("Error loading settings, fallback to defaults", err);
-        setSelectedSilhouetteId(DEFAULT_SILHOUETTES[0].id);
         setSelectedColorId(DEFAULT_PRICING.linenColors[0].id);
         setSelectedPieceId(DEFAULT_PRICING.pieces.printed[0].id);
       })
@@ -225,15 +221,11 @@ export default function Configurator() {
     image: "/images/Coverpic1.jpeg",
   };
 
-  const activeSilhouette = (filteredSilhouettes.find((s) => s.id === selectedSilhouetteId) || filteredSilhouettes[0] || silhouettes[0]) || {
-    id: "classic-point-collar",
-    name: "Classic Point Collar",
-    basePrice: 500,
-    svg: "",
-  };
+  const silhouetteOptions = filteredSilhouettes.length ? filteredSilhouettes : silhouettes;
+  const activeSilhouette = silhouetteOptions.find((sil) => sil.id === selectedSilhouetteId);
 
   const preview = silhouettes.find((sil) => sil.id === previewId);
-  const activeSilhouetteSizes = getActiveSilhouetteSizes(activeSilhouette, pricing.sizeValues);
+  const activeSilhouetteSizes = activeSilhouette ? getActiveSilhouetteSizes(activeSilhouette, pricing.sizeValues) : [];
   const availableSizes = activeSilhouetteSizes.map((s: any) => s.size);
 
   // Sync selected size if the currently chosen size is not available for this silhouette
@@ -255,7 +247,7 @@ export default function Configurator() {
     ? safeNumber(pricing.techniqueValues?.printed, 200)
     : safeNumber(pricing.techniqueValues?.embroidered, 500);
 
-  const silAndSizePrice = getSilhouettePriceForSize(activeSilhouette, size, pricing.sizeValues);
+  const silAndSizePrice = activeSilhouette ? getSilhouettePriceForSize(activeSilhouette, size, pricing.sizeValues) : 0;
   const productBasePrice = safeNumber(activePiece.basePrice, technique === "printed" ? 1800 : 2200);
   const linenAdjustment = safeNumber(activeColor.adjustment, 0);
 
@@ -276,6 +268,7 @@ export default function Configurator() {
   }
 
   const handleAddToCart = () => {
+    if (!activeSilhouette) return;
     let productName = "";
     let imageSrc = activePiece.image || "/images/Coverpic1.jpeg";
 
@@ -324,6 +317,7 @@ export default function Configurator() {
   };
 
   const handleShareTheme = () => {
+    if (!activeSilhouette) return;
     if (!themeText.trim()) {
       toast.error("Tell us about your theme, idea or inspiration...");
       return;
@@ -575,14 +569,15 @@ export default function Configurator() {
             Every piece is cut and sewn to your chosen silhouette
           </p>
           <div className="flex flex-wrap gap-5">
-            {(filteredSilhouettes.length ? filteredSilhouettes : silhouettes).map((sil) => {
-              const isSelected = selectedSilhouetteId ? selectedSilhouetteId === sil.id : activeSilhouette.id === sil.id;
+            {silhouetteOptions.map((sil) => {
+              const isSelected = activeSilhouette?.id === sil.id;
               const silActiveSizes = getActiveSilhouetteSizes(sil, pricing.sizeValues);
               const sizeSummary = silActiveSizes.map((s: any) => s.size).join(", ");
               return (
                 <button
                   key={sil.id}
                   type="button"
+                  aria-pressed={isSelected}
                   aria-haspopup="dialog"
                   onClick={() => setPreviewId(sil.id)}
                   className={`w-44 sm:w-52 h-56 sm:h-64 p-4 rounded-md border flex flex-col items-center justify-between text-center transition-all cursor-pointer bg-white ${isSelected
@@ -611,44 +606,46 @@ export default function Configurator() {
         </div>
 
         {/* STEP: Choose your Size */}
-        <div className="mb-7 w-full">
-          <label className="block text-[16px] md:text-[17px] font-garamond font-medium text-gray-900 leading-snug mb-1">
-            Choose your Size
-          </label>
-          <div className="flex items-center gap-4 mt-2">
-            <div className="flex flex-wrap gap-2">
-              {availableSizes.map((s: string) => {
-                const sPrice = getSilhouettePriceForSize(activeSilhouette, s, pricing.sizeValues);
-                return (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setSize(s)}
-                    className={`min-w-10 h-10 px-3 rounded-sm border flex items-center justify-center text-[14.5px] font-garamond uppercase tracking-wider transition-all cursor-pointer ${size === s
-                        ? "border-[#79A7D3] ring-1 ring-[#79A7D3] text-[#79A7D3] font-semibold bg-white shadow-2xs"
-                        : "border-gray-200 text-gray-600 hover:border-gray-400 bg-white"
-                      }`}
-                    title={`${s} (₹${sPrice})`}
-                  >
-                    {s}
-                  </button>
-                );
-              })}
+        {activeSilhouette && (
+          <div className="mb-7 w-full">
+            <label className="block text-[16px] md:text-[17px] font-garamond font-medium text-gray-900 leading-snug mb-1">
+              Choose your Size
+            </label>
+            <div className="flex items-center gap-4 mt-2">
+              <div className="flex flex-wrap gap-2">
+                {availableSizes.map((s: string) => {
+                  const sPrice = getSilhouettePriceForSize(activeSilhouette, s, pricing.sizeValues);
+                  return (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => setSize(s)}
+                      className={`min-w-10 h-10 px-3 rounded-sm border flex items-center justify-center text-[14.5px] font-garamond uppercase tracking-wider transition-all cursor-pointer ${size === s
+                          ? "border-[#79A7D3] ring-1 ring-[#79A7D3] text-[#79A7D3] font-semibold bg-white shadow-2xs"
+                          : "border-gray-200 text-gray-600 hover:border-gray-400 bg-white"
+                        }`}
+                      title={`${s} (₹${sPrice})`}
+                    >
+                      {s}
+                    </button>
+                  );
+                })}
+              </div>
+              {activeSilhouette.fitGuideImage && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInspectSilId(activeSilhouette.id);
+                    setShowSizeGuide(true);
+                  }}
+                  className="text-[14px] text-gray-500 underline font-garamond hover:text-gray-900 transition-colors cursor-pointer"
+                >
+                  Size guide
+                </button>
+              )}
             </div>
-            {activeSilhouette.fitGuideImage && (
-              <button
-                type="button"
-                onClick={() => {
-                  setInspectSilId(activeSilhouette.id);
-                  setShowSizeGuide(true);
-                }}
-                className="text-[14px] text-gray-500 underline font-garamond hover:text-gray-900 transition-colors cursor-pointer"
-              >
-                Size guide
-              </button>
-            )}
           </div>
-        </div>
+        )}
 
         {/* STEP (Embroidery, Solid, or Embroidered Illustration): Choose your Linen colour */}
         {(mode === "embroidery" || mode === "solid" || (mode === "illustration" && technique === "embroidered")) && (
@@ -754,7 +751,7 @@ export default function Configurator() {
           <button
             type="button"
             onClick={handleShareTheme}
-            disabled={themeSubmitted}
+            disabled={!activeSilhouette || themeSubmitted}
             className={`px-6 py-2 border text-[13.5px] md:text-[14px] font-garamond uppercase tracking-wider transition-colors rounded-sm cursor-pointer disabled:opacity-50 font-medium ${themeSubmitted
                 ? "border-green-300 bg-green-50 text-green-700"
                 : "border-[#79A7D3] bg-[#79A7D3] hover:bg-[#6895C2] text-white shadow-xs"
@@ -777,7 +774,7 @@ export default function Configurator() {
 
 {/* STEP (Illustration & Solid): Your Piece Summary Card */ }
 {
-  (mode === "illustration" || mode === "solid") && (
+  activeSilhouette && (mode === "illustration" || mode === "solid") && (
     <div className="mt-5 mb-5 w-full">
       <label className="block text-[16px] md:text-[17px] font-garamond font-medium text-gray-900 mb-2.5">
         Your Piece
@@ -906,7 +903,7 @@ export default function Configurator() {
   )}
 
   {/* Dynamic Size & Fit Guide Modal */}
-  {showSizeGuide && (() => {
+  {showSizeGuide && activeSilhouette && (() => {
     const currentSilList = filteredSilhouettes.length ? filteredSilhouettes : silhouettes;
     const modalSil = currentSilList.find(
       (s) => s.id === (inspectSilId || activeSilhouette.id)
