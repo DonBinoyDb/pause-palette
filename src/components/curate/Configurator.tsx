@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import { X } from "lucide-react";
 import toast from "react-hot-toast";
 import { useShop } from "@/context/ShopContext";
 import {
@@ -10,8 +11,6 @@ import {
   DEFAULT_SILHOUETTES,
   normalizeLinenColors,
   LinenColorSwatch,
-  getSilhouetteMeasurements,
-  getSilhouetteFitDescription,
 } from "@/lib/curatorDefaults";
 
 type Mode = "illustration" | "embroidery" | "solid";
@@ -81,6 +80,21 @@ export default function Configurator() {
   const [themeSubmitted, setThemeSubmitted] = useState(false);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [inspectSilId, setInspectSilId] = useState<string>("");
+  const [previewId, setPreviewId] = useState("");
+  const drawerRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const drawer = drawerRef.current;
+    if (!previewId || !drawer) return;
+    drawer.showModal();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      drawer.close();
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [previewId]);
+
   const [showMaterialModal, setShowMaterialModal] = useState(false);
   const [inspectColorId, setInspectColorId] = useState<string | null>(null);
   const [whatsappNumber, setWhatsappNumber] = useState("917907629021");
@@ -139,6 +153,10 @@ export default function Configurator() {
     basePrice: number;
     svg: string;
     image?: string;
+    description?: string;
+    cutImage?: string;
+    fitGuideImage?: string;
+    fitDescription?: string;
     sizes?: Array<{ size: string; price: number; enabled?: boolean }>;
   }>;
   const linenColors: LinenColorSwatch[] = normalizeLinenColors(pricing.linenColors || []);
@@ -214,6 +232,7 @@ export default function Configurator() {
     svg: "",
   };
 
+  const preview = silhouettes.find((sil) => sil.id === previewId);
   const activeSilhouetteSizes = getActiveSilhouetteSizes(activeSilhouette, pricing.sizeValues);
   const availableSizes = activeSilhouetteSizes.map((s: any) => s.size);
 
@@ -564,7 +583,8 @@ export default function Configurator() {
                 <button
                   key={sil.id}
                   type="button"
-                  onClick={() => setSelectedSilhouetteId(sil.id)}
+                  aria-haspopup="dialog"
+                  onClick={() => setPreviewId(sil.id)}
                   className={`w-44 sm:w-52 h-56 sm:h-64 p-4 rounded-md border flex flex-col items-center justify-between text-center transition-all cursor-pointer bg-white ${isSelected
                       ? "border-[#79A7D3] ring-1 ring-[#79A7D3] shadow-xs"
                       : "border-gray-200 hover:border-gray-300"
@@ -615,16 +635,18 @@ export default function Configurator() {
                 );
               })}
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setInspectSilId(activeSilhouette.id);
-                setShowSizeGuide(true);
-              }}
-              className="text-[14px] text-gray-500 underline font-garamond hover:text-gray-900 transition-colors cursor-pointer"
-            >
-              Size guide
-            </button>
+            {activeSilhouette.fitGuideImage && (
+              <button
+                type="button"
+                onClick={() => {
+                  setInspectSilId(activeSilhouette.id);
+                  setShowSizeGuide(true);
+                }}
+                className="text-[14px] text-gray-500 underline font-garamond hover:text-gray-900 transition-colors cursor-pointer"
+              >
+                Size guide
+              </button>
+            )}
           </div>
         </div>
 
@@ -841,23 +863,61 @@ export default function Configurator() {
 
       </div >
 
+  {preview && (
+    <dialog
+      ref={drawerRef}
+      aria-labelledby="curate-silhouette-title"
+      onCancel={() => setPreviewId("")}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) setPreviewId("");
+      }}
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-black/30 backdrop:backdrop-blur-sm"
+    >
+      <div className="ml-auto flex h-full w-full max-w-md flex-col bg-white font-garamond shadow-2xl">
+        <header className="flex items-center justify-between border-b border-gray-100 p-6">
+          <h2 id="curate-silhouette-title" className="text-sm uppercase tracking-widest text-gray-600">{preview.name}</h2>
+          <button type="button" aria-label="Close silhouette preview" onClick={() => setPreviewId("")} className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-50 text-gray-500">
+            <X aria-hidden="true" className="h-4 w-4" />
+          </button>
+        </header>
+        <div className="flex-1 space-y-8 overflow-y-auto overscroll-contain p-6 sm:p-8">
+          <div className="overflow-hidden rounded-sm border border-gray-100">
+            {preview.cutImage ? (
+              <img src={preview.cutImage} alt={preview.name} className="h-auto w-full" />
+            ) : renderSilhouetteIcon(preview, "w-full h-auto")}
+          </div>
+          {(preview.description || preview.fitDescription) && (
+            <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-gray-600">{preview.description || preview.fitDescription}</p>
+          )}
+          {preview.fitGuideImage && (
+            <img src={preview.fitGuideImage} alt={`${preview.name} fit guide`} className="h-auto w-full rounded-sm border border-gray-100" />
+          )}
+        </div>
+        <footer className="border-t border-gray-100 p-6">
+          <button type="button" onClick={() => {
+            setSelectedSilhouetteId(preview.id);
+            setPreviewId("");
+          }} className="w-full border border-[#79A7D3] px-4 py-3.5 text-lg tracking-wide text-[#79A7D3] hover:bg-[#F4F8FB]">
+            Confirm Silhouette
+          </button>
+        </footer>
+      </div>
+    </dialog>
+  )}
+
   {/* Dynamic Size & Fit Guide Modal */}
   {showSizeGuide && (() => {
     const currentSilList = filteredSilhouettes.length ? filteredSilhouettes : silhouettes;
     const modalSil = currentSilList.find(
       (s) => s.id === (inspectSilId || activeSilhouette.id)
     ) || activeSilhouette;
-    const measurements = getSilhouetteMeasurements(modalSil);
-    const fitNotes = getSilhouetteFitDescription(modalSil);
-    const silActiveSizes = getActiveSilhouetteSizes(modalSil, pricing.sizeValues).map((s: any) => s.size);
-
     return (
       <div
         className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 transition-all"
         onClick={() => setShowSizeGuide(false)}
       >
         <div
-          className="bg-[#FAF9F7] border border-[#E8E6E1] rounded-2xl max-w-xl w-full p-6 md:p-8 shadow-2xl relative overflow-hidden text-gray-900 animate-in fade-in zoom-in-95 duration-200"
+          className="bg-[#FAF9F7] border border-[#E8E6E1] rounded-2xl max-w-xl w-full max-h-[90dvh] p-6 md:p-8 shadow-2xl relative overflow-y-auto text-gray-900 animate-in fade-in zoom-in-95 duration-200"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Close Button */}
@@ -879,7 +939,7 @@ export default function Configurator() {
               Size Guide — {modalSil.name}
             </h3>
             <p className="text-[14px] md:text-[14.5px] font-garamond italic text-gray-600 mt-1.5 leading-relaxed">
-              {fitNotes}
+              {modalSil.fitDescription}
             </p>
           </div>
 
@@ -911,65 +971,13 @@ export default function Configurator() {
             </div>
           )}
 
-          {/* Dimensions Table */}
-          <div className="overflow-x-auto rounded-lg border border-gray-200/70 bg-white">
-            <table className="w-full text-[13.5px] font-garamond text-left border-collapse">
-              <thead>
-                <tr className="bg-gray-50/80 border-b border-gray-200 text-gray-400 uppercase text-[11px] tracking-wider">
-                  <th className="py-2.5 px-4 font-medium">Size</th>
-                  <th className="py-2.5 px-4 font-medium">Chest</th>
-                  <th className="py-2.5 px-4 font-medium">Shoulder</th>
-                  <th className="py-2.5 px-4 font-medium">Length</th>
-                  <th className="py-2.5 px-4 font-medium">Sleeve</th>
-                  <th className="py-2.5 px-4 text-right font-medium">Availability</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100 text-gray-700">
-                {measurements.map((row) => {
-                  const isSelectedSize = size === row.size;
-                  const isOffered = silActiveSizes.includes(row.size);
-                  return (
-                    <tr
-                      key={row.size}
-                      className={`transition-colors ${
-                        isSelectedSize
-                          ? "bg-[#79A7D3]/10 font-medium"
-                          : isOffered
-                          ? "hover:bg-gray-50/60"
-                          : "opacity-45 bg-gray-50/40"
-                      }`}
-                    >
-                      <td className="py-2.5 px-4 font-semibold text-gray-900 flex items-center gap-1.5">
-                        {row.size}
-                        {isSelectedSize && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#79A7D3]"></span>
-                        )}
-                      </td>
-                      <td className="py-2.5 px-4">{row.chest}</td>
-                      <td className="py-2.5 px-4">{row.shoulder}</td>
-                      <td className="py-2.5 px-4">{row.length}</td>
-                      <td className="py-2.5 px-4">{row.sleeve}</td>
-                      <td className="py-2.5 px-4 text-right">
-                        {isOffered ? (
-                          <span className="text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
-                            Available
-                          </span>
-                        ) : (
-                          <span className="text-[11px] text-gray-400 italic">Not offered</span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          {modalSil.fitGuideImage ? (
+            <img src={modalSil.fitGuideImage} alt={`${modalSil.name} fit guide`} className="h-auto w-full rounded-sm border border-gray-100" />
+          ) : (
+            <p className="text-sm text-gray-500">A fit guide is unavailable for this silhouette.</p>
+          )}
 
-          {/* Footer notes & actions */}
-          <div className="mt-5 pt-4 border-t border-gray-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-gray-500 font-garamond">
-            <p className="italic leading-snug">
-              Measurements are in inches. Garments feature a relaxed fluid cut tailored in 100% Belgian flax.
-            </p>
+          <div className="mt-5 flex justify-end border-t border-gray-200/80 pt-4">
             <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
               {modalSil.id !== activeSilhouette.id && (
                 <button

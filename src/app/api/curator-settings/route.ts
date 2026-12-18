@@ -40,7 +40,7 @@ export async function GET() {
       linenColors: normalizeLinenColors(rawPricing.linenColors),
     };
     let silhouettes = settings.silhouettes as any[];
-    if (!silhouettes || silhouettes.length === 0 || !silhouettes.some((s) => s.id === "cuban-collar" || s.id === "classic-point-collar")) {
+    if (!Array.isArray(silhouettes) || !silhouettes.some((s) => s?.id && s?.name)) {
       silhouettes = DEFAULT_SILHOUETTES;
     }
 
@@ -179,15 +179,8 @@ export async function PUT(req: Request) {
         modes: mergedVisibility.modes || DEFAULT_MODES,
       });
     } catch (dbErr) {
-      console.warn("Database save failed, returning updated JSON payload:", dbErr);
-      return NextResponse.json({
-        id: "singleton",
-        visibility,
-        pricing: pricing || DEFAULT_PRICING,
-        modes: modes || DEFAULT_MODES,
-        silhouettes: silhouettes || DEFAULT_SILHOUETTES,
-        canvasProductIds: canvasProductIds || [],
-      });
+      console.error("Failed to persist curator settings:", dbErr);
+      return NextResponse.json({ error: "Failed to save curator settings" }, { status: 500 });
     }
   } catch (error) {
     console.error("Failed to update curator settings:", error);

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import FooterNewsletter from "./FooterNewsletter";
 
-export default function Footer() {
+export default function Footer({ showTagline = true }: { showTagline?: boolean }) {
   return (
     <footer className="bg-white text-gray-800 pt-16 md:pt-24 pb-12 border-t border-gray-100 mt-auto">
       <div className="w-full max-w-[1700px] mx-auto px-4 md:px-8 lg:px-16">
@@ -13,9 +13,11 @@ export default function Footer() {
               <span className="font-brand">Pause palette</span>
               <span className="font-serif">.</span>
             </h2>
-            <p className="italic text-gray-500 mb-2 text-[15px]" style={{ fontFamily: "'EB Garamond', Garamond, serif" }}>
-              From Our Sketchbook to your Soul.
-            </p>
+            {showTagline && (
+              <p className="italic text-gray-500 mb-2 text-[15px]" style={{ fontFamily: "'EB Garamond', Garamond, serif" }}>
+                From Our Sketchbook to your Soul.
+              </p>
+            )}
             <p className="text-gray-500 text-sm max-w-[400px] leading-relaxed font-light">
               Every Pause Palette piece begins with an original hand-drawn illustration, thoughtfully transformed through print, embroidery, and timeless craftsmanship.
             </p>

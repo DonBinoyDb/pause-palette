@@ -9,10 +9,6 @@ import {
   DEFAULT_SILHOUETTES,
   DEFAULT_VISIBILITY,
   DEFAULT_MODES,
-  DEFAULT_SILHOUETTE_MEASUREMENTS,
-  getSilhouetteMeasurements,
-  getSilhouetteFitDescription,
-  SilhouetteMeasurement,
 } from "@/lib/curatorDefaults";
 import StickySaveBar from "@/components/admin/StickySaveBar";
 
@@ -87,7 +83,9 @@ export default function CuratorSettingsPage() {
   const [newCustomSizeName, setNewCustomSizeName] = useState("");
   const [newCustomSizePrice, setNewCustomSizePrice] = useState("500");
   const [editingSilFitDesc, setEditingSilFitDesc] = useState<string>("");
-  const [editingSilMeasurements, setEditingSilMeasurements] = useState<SilhouetteMeasurement[]>([]);
+  const [editingSilDescription, setEditingSilDescription] = useState("");
+  const [editingSilImages, setEditingSilImages] = useState({ cutImage: "", fitGuideImage: "" });
+  const [uploadingGuideImage, setUploadingGuideImage] = useState(false);
 
   // Two tabs inside Original Illustration: Printed vs Embroidered
   const [illustrationTab, setIllustrationTab] = useState<"printed" | "embroidered">("printed");
@@ -609,13 +607,30 @@ export default function CuratorSettingsPage() {
     toast.success("Silhouette added! Click 'Save Changes' to apply.");
   };
 
+  const uploadGuideImage = async (field: keyof typeof editingSilImages, file: File) => {
+    setUploadingGuideImage(true);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const response = await fetch("/api/upload", { method: "POST", body });
+      const data = await response.json();
+      if (!response.ok || !data.success || !data.url) throw new Error(data.message || "Upload failed");
+      setEditingSilImages((prev) => ({ ...prev, [field]: data.url }));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Image upload failed");
+    } finally {
+      setUploadingGuideImage(false);
+    }
+  };
+
   const openSilSizesModal = (sil: any) => {
     setEditingSilId(sil.id);
     const currentSizes = getSilhouetteSizes(sil, settings.pricing.sizeValues);
     setEditingSilSizes(JSON.parse(JSON.stringify(currentSizes)));
     setEditingSilBasePrice(Number(sil.basePrice) || 500);
-    setEditingSilFitDesc(getSilhouetteFitDescription(sil));
-    setEditingSilMeasurements(JSON.parse(JSON.stringify(getSilhouetteMeasurements(sil))));
+    setEditingSilDescription(sil.description || "");
+    setEditingSilImages({ cutImage: sil.cutImage || "", fitGuideImage: sil.fitGuideImage || "" });
+    setEditingSilFitDesc(sil.fitDescription || "");
     setNewCustomSizeName("");
     setNewCustomSizePrice(String(sil.basePrice || 500));
     setIsSilSizesModalOpen(true);
@@ -637,25 +652,6 @@ export default function CuratorSettingsPage() {
     );
   };
 
-  const handleMeasurementChange = (sz: string, field: keyof SilhouetteMeasurement, value: string) => {
-    setEditingSilMeasurements((prev) => {
-      const exists = prev.some((m) => m.size === sz);
-      if (exists) {
-        return prev.map((item) =>
-          item.size === sz ? { ...item, [field]: value } : item
-        );
-      }
-      return [...prev, { size: sz, chest: "-", shoulder: "-", length: "-", sleeve: "-", [field]: value }];
-    });
-  };
-
-  const handleResetMeasurements = () => {
-    if (!editingSilId) return;
-    const defaults = DEFAULT_SILHOUETTE_MEASUREMENTS[editingSilId] || DEFAULT_SILHOUETTE_MEASUREMENTS["classic-point-collar"];
-    setEditingSilMeasurements(JSON.parse(JSON.stringify(defaults)));
-    toast.success("Reset measurements to tailoring standards.");
-  };
-
   const handleAddCustomSizeToSil = () => {
     if (!newCustomSizeName.trim()) {
       toast.error("Please enter a size name (e.g. S, XL, 3XL).");
@@ -671,17 +667,12 @@ export default function CuratorSettingsPage() {
       ...prev,
       { size: cleanName, price: priceNum, enabled: true },
     ]);
-    setEditingSilMeasurements((prev) => [
-      ...prev,
-      { size: cleanName, chest: "50\"", shoulder: "21\"", length: "30.5\"", sleeve: "12\"" }
-    ]);
     setNewCustomSizeName("");
     toast.success(`Added size ${cleanName} to silhouette.`);
   };
 
   const handleRemoveSizeFromSil = (sz: string) => {
     setEditingSilSizes((prev) => prev.filter((item) => item.size !== sz));
-    setEditingSilMeasurements((prev) => prev.filter((item) => item.size !== sz));
   };
 
   const handleSaveSilSizes = () => {
@@ -694,8 +685,9 @@ export default function CuratorSettingsPage() {
               ...s,
               basePrice: editingSilBasePrice,
               sizes: editingSilSizes,
+              description: editingSilDescription.trim(),
+              ...editingSilImages,
               fitDescription: editingSilFitDesc.trim(),
-              measurements: editingSilMeasurements,
             }
           : s
       ),
@@ -808,7 +800,7 @@ export default function CuratorSettingsPage() {
           className="w-full flex items-center justify-center gap-1.5 py-2 px-3 bg-[#EEF4FA] hover:bg-[#E0ECF8] text-[#3B6D9E] border border-[#CCDFF2] rounded-lg text-xs font-semibold transition-colors cursor-pointer mb-2.5 shadow-2xs"
         >
           <Scissors className="w-3.5 h-3.5" />
-          <span>Customize Sizes & Prices</span>
+          <span>Sizes, Prices & Fit Guide</span>
         </button>
 
         <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-xs">
@@ -2247,7 +2239,7 @@ export default function CuratorSettingsPage() {
       {/* ========================================================================= */}
       {isSilSizesModalOpen && editingSilId && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
-          <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in-up">
+          <fieldset disabled={uploadingGuideImage} className="min-w-0 bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in-up">
             {/* Modal Header */}
             <div className="p-4 sm:p-5 border-b border-gray-200 flex items-start justify-between bg-gray-50/70">
               <div>
@@ -2258,7 +2250,7 @@ export default function CuratorSettingsPage() {
                   </h3>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">
-                  Configure available sizes, prices, and tailor measurement chart for{" "}
+                  Configure available sizes, prices, and upload a fit guide image for{" "}
                   <strong className="text-gray-800">
                     {settings.silhouettes.find((s: any) => s.id === editingSilId)?.name || "Silhouette"}
                   </strong>
@@ -2275,6 +2267,16 @@ export default function CuratorSettingsPage() {
 
             {/* Modal Body */}
             <div className="p-4 sm:p-5 overflow-y-auto space-y-4 sm:space-y-5 flex-1">
+              <label className="block text-xs font-semibold text-gray-800">
+                Silhouette description
+                <textarea
+                  rows={3}
+                  value={editingSilDescription}
+                  onChange={(event) => setEditingSilDescription(event.target.value)}
+                  placeholder="Describe the cut, collar, and drape. Leave blank to use the fit notes."
+                  className="mt-2 block w-full rounded-lg border border-gray-300 p-2.5 font-normal"
+                />
+              </label>
               {/* Fit & Tailoring Notes */}
               <div className="bg-gray-50/70 p-3.5 rounded-xl border border-gray-200 space-y-1.5">
                 <div className="flex items-center justify-between">
@@ -2289,6 +2291,29 @@ export default function CuratorSettingsPage() {
                   className="w-full text-xs p-2.5 bg-white border border-gray-300 rounded-lg outline-none focus:ring-1 focus:ring-[#79A7D3] text-gray-800"
                 />
               </div>
+
+              {(["cutImage", "fitGuideImage"] as const).map((field) => {
+                const label = field === "cutImage" ? "Silhouette cut photo" : "Fit guide image";
+                return (
+                  <div key={field} className="space-y-2 rounded-xl border border-gray-200 p-3.5">
+                    <label className="block text-xs font-semibold text-gray-800">
+                      {label}
+                      <input type="file" accept="image/*" className="mt-2 block w-full text-xs" onChange={(event) => {
+                        const file = event.currentTarget.files?.[0];
+                        event.currentTarget.value = "";
+                        if (file) void uploadGuideImage(field, file);
+                      }} />
+                    </label>
+                    {editingSilImages[field] && (
+                      <div className="flex items-center gap-3">
+                        <img src={editingSilImages[field]} alt={label} className="h-16 max-w-32 object-contain" />
+                        <button type="button" className="text-xs underline" onClick={() => setEditingSilImages((prev) => ({ ...prev, [field]: "" }))}>Remove image</button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+              {uploadingGuideImage && <p role="status" className="text-xs text-gray-500">Uploading image...</p>}
 
               {/* Quick Presets */}
               <div className="bg-gray-50 p-3 rounded-xl border border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -2382,85 +2407,6 @@ export default function CuratorSettingsPage() {
                 </div>
               </div>
 
-              {/* Measurement Guide (Inches) */}
-              <div className="bg-white p-3.5 rounded-xl border border-gray-200 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="text-xs font-semibold text-gray-800 block">Measurement Guide (Inches)</span>
-                    <span className="text-[11px] text-gray-500">Custom garment dimensions for this silhouette cut</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleResetMeasurements}
-                    className="text-[11px] text-[#79A7D3] hover:text-[#5a86b0] underline font-medium cursor-pointer"
-                  >
-                    Reset Defaults
-                  </button>
-                </div>
-
-                <div className="overflow-x-auto rounded-lg border border-gray-200">
-                  <table className="w-full text-xs text-left">
-                    <thead className="bg-gray-50 border-b border-gray-200 text-gray-500 uppercase text-[10px]">
-                      <tr>
-                        <th className="py-2 px-3">Size</th>
-                        <th className="py-2 px-3">Chest</th>
-                        <th className="py-2 px-3">Shoulder</th>
-                        <th className="py-2 px-3">Length</th>
-                        <th className="py-2 px-3">Sleeve</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100">
-                      {editingSilSizes.map((szItem) => {
-                        const m = editingSilMeasurements.find((item) => item.size === szItem.size) || {
-                          size: szItem.size,
-                          chest: "40\"",
-                          shoulder: "18\"",
-                          length: "28\"",
-                          sleeve: "10\"",
-                        };
-                        return (
-                          <tr key={szItem.size} className={szItem.enabled ? "bg-white" : "bg-gray-50/50 opacity-60"}>
-                            <td className="py-1.5 px-3 font-bold text-gray-900">{szItem.size}</td>
-                            <td className="py-1.5 px-2">
-                              <input
-                                type="text"
-                                value={m.chest}
-                                onChange={(e) => handleMeasurementChange(szItem.size, "chest", e.target.value)}
-                                className="w-16 px-1.5 py-1 text-xs border border-gray-200 rounded focus:border-[#79A7D3] outline-none"
-                              />
-                            </td>
-                            <td className="py-1.5 px-2">
-                              <input
-                                type="text"
-                                value={m.shoulder}
-                                onChange={(e) => handleMeasurementChange(szItem.size, "shoulder", e.target.value)}
-                                className="w-16 px-1.5 py-1 text-xs border border-gray-200 rounded focus:border-[#79A7D3] outline-none"
-                              />
-                            </td>
-                            <td className="py-1.5 px-2">
-                              <input
-                                type="text"
-                                value={m.length}
-                                onChange={(e) => handleMeasurementChange(szItem.size, "length", e.target.value)}
-                                className="w-16 px-1.5 py-1 text-xs border border-gray-200 rounded focus:border-[#79A7D3] outline-none"
-                              />
-                            </td>
-                            <td className="py-1.5 px-2">
-                              <input
-                                type="text"
-                                value={m.sleeve}
-                                onChange={(e) => handleMeasurementChange(szItem.size, "sleeve", e.target.value)}
-                                className="w-16 px-1.5 py-1 text-xs border border-gray-200 rounded focus:border-[#79A7D3] outline-none"
-                              />
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
               {/* Add New Custom Size */}
               <div className="p-3 rounded-xl border border-dashed border-gray-300 bg-gray-50/50 space-y-2">
                 <span className="text-xs font-semibold text-gray-700 block">Add New Size to Silhouette</span>
@@ -2523,11 +2469,11 @@ export default function CuratorSettingsPage() {
                   onClick={handleSaveSilSizes}
                   className="px-5 py-2 bg-[#79A7D3] text-white rounded-lg text-xs font-semibold hover:bg-[#6092c2] transition-colors cursor-pointer shadow-xs"
                 >
-                  Apply Sizes
+                  Apply Changes
                 </button>
               </div>
             </div>
-          </div>
+          </fieldset>
         </div>
       )}
       {isColorModalOpen && (

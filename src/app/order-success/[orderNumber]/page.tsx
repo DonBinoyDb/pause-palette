@@ -128,7 +128,7 @@ export default function OrderReceiptPage() {
                   className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs uppercase tracking-[0.16em] font-medium rounded-xs transition-colors shadow-2xs"
                 >
                   <MessageCircle size={14} />
-                  <span>WhatsApp Concierge</span>
+                  <span>Contact via WhatsApp</span>
                 </a>
               </div>
             </div>
@@ -148,7 +148,7 @@ export default function OrderReceiptPage() {
                     Pause Palette • Slow Living Apparel
                   </p>
                   <p className="text-[11px] text-[#8B8985] mt-0.5">
-                    Artisanal Tailoring & Curated Wardrobe
+                    From our Sketchbook to your Soul • Illustrated stories for slow living.
                   </p>
                   <p className="text-[11px] text-[#8B8985]">
                     Kerala, India • contact@pausepalette.com
@@ -238,7 +238,7 @@ export default function OrderReceiptPage() {
                 </div>
 
                 {/* Delivery Destination */}
-                <div>
+                <div className="text-right">
                   <span className="text-[10px] sm:text-[11px] tracking-[0.2em] uppercase font-semibold text-[#8B8985] block mb-2">
                     Delivery Destination
                   </span>
@@ -382,20 +382,6 @@ export default function OrderReceiptPage() {
                     </span>
                   </div>
 
-                  <div className="flex justify-between items-center text-xs text-[#5C5A58]">
-                    <span>Tailoring & Handling</span>
-                    <span className="text-[11px] text-[#4E7185] font-medium uppercase tracking-wider">
-                      Complimentary
-                    </span>
-                  </div>
-
-                  <div className="flex justify-between items-center text-xs text-[#5C5A58]">
-                    <span>Insured Domestic Delivery</span>
-                    <span className="text-[11px] text-[#4E7185] font-medium uppercase tracking-wider">
-                      Complimentary
-                    </span>
-                  </div>
-
                   <div className="pt-3 border-t border-[#E8E6E1] flex justify-between items-baseline">
                     <span className="text-xs uppercase tracking-[0.18em] font-semibold text-[#2C2B29]">
                       Total Paid / Due
@@ -413,14 +399,14 @@ export default function OrderReceiptPage() {
 
               {/* Receipt Footer / Studio Guarantee */}
               <div className="mt-12 pt-6 border-t border-[#E8E6E1] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#8B8985]">
-                <div className="flex items-center gap-2">
+                <div className="flex items-start gap-2">
                   <Clock size={14} className="text-[#8B8985] shrink-0" />
                   <span>
-                    Handcrafted slowly to order in our Kerala artisanal studio. Thank you for curating with us.
+                    Thank you for your purchase. We hope you enjoy your Pause palette piece. We look forward to welcoming you back. Follow our journey on instagram @Pause_palette
                   </span>
                 </div>
                 <p className="text-[11px] shrink-0">
-                  Concierge: <span className="font-mono text-[#5C5A58]">+91 79076 29021</span>
+                  Customer Support: <span className="font-mono text-[#5C5A58]">+91 79076 29021</span>
                 </p>
               </div>
             </div>
@@ -429,7 +415,7 @@ export default function OrderReceiptPage() {
       </main>
 
       <div className="print:hidden">
-        <Footer />
+        <Footer showTagline={false} />
       </div>
     </div>
   );
